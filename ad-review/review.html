@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<title>Pulse · مراجعة الإعلان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0b1220;
+    --ink-2: #334155;
+    --muted: #667085;
+    --line: #e4e7ec;
+    --line-strong: #d0d5dd;
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --brand: #0e7c66;
+    --brand-2: #12b981;
+    --brand-soft: #ecfdf5;
+    --hi: #d92d20;
+    --hi-soft: #fef3f2;
+    --med: #b54708;
+    --med-soft: #fffaeb;
+    --low: #0e7c66;
+    --low-soft: #ecfdf5;
+    --radius: 18px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 28px -18px rgba(16, 24, 40, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 0 16px 56px;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    background: radial-gradient(120% 180% at 85% -40%, #143a33 0%, #0b1220 55%, #0b1220 100%);
+    color: #fff;
+    padding: 14px 0 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .topbar .wrap { padding-bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+  .brand { display: flex; align-items: center; gap: 10px; }
+
+  .pulse-mark {
+    width: 34px; height: 34px; border-radius: 11px;
+    background: linear-gradient(150deg, #12b981, #0e7c66);
+    display: grid; place-items: center;
+    box-shadow: 0 6px 16px -8px rgba(18, 185, 129, 0.9);
+    flex: none;
+  }
+
+  .pulse-mark svg { width: 20px; height: 20px; display: block; }
+
+  .brand-name { font-weight: 800; font-size: 19px; letter-spacing: 0.2px; line-height: 1.2; }
+  .brand-sub { font-size: 11.5px; color: rgba(255, 255, 255, 0.62); line-height: 1.3; margin-top: 2px; }
+
+  .topbar-tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #a7f3d0;
+    background: rgba(18, 185, 129, 0.14);
+    border: 1px solid rgba(18, 185, 129, 0.28);
+    padding: 5px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 6px 4px 16px; }
+  .hero h1 { font-size: 22px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.2px; line-height: 1.35; }
+  .hero p { margin: 0; color: var(--muted); font-size: 13.5px; max-width: 62ch; }
+
+  /* ---------- cards ---------- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+  }
+
+  .card + .card, .card + section, section + section { margin-top: 16px; }
+
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .card-title { font-size: 15px; font-weight: 700; margin: 0; }
+  .card-hint { font-size: 12px; color: var(--muted); }
+
+  /* ---------- form ---------- */
+  .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field.full { grid-column: 1 / -1; }
+
+  label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+  label .opt { font-weight: 500; color: var(--muted); font-size: 11.5px; }
+
+  input[type="text"], input[type="number"], textarea, select {
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 11px 13px;
+    width: 100%;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  textarea { resize: vertical; min-height: 108px; line-height: 1.7; }
+
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+    background-repeat: no-repeat;
+    background-position: left 12px center;
+    padding-inline-end: 13px;
+    padding-inline-start: 34px;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(14, 124, 102, 0.14);
+  }
+
+  input::placeholder, textarea::placeholder { color: #98a2b3; }
+
+  .field.invalid input, .field.invalid textarea, .field.invalid select { border-color: var(--hi); }
+  .field.invalid input:focus, .field.invalid textarea:focus, .field.invalid select:focus { box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.12); }
+
+  .field-error { display: none; font-size: 11.5px; color: var(--hi); font-weight: 600; }
+  .field.invalid .field-error { display: block; }
+
+  /* ---------- images ---------- */
+  .dropzone {
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 14px;
+    background: #fbfcfd;
+    padding: 20px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    display: block;
+  }
+
+  .dropzone:hover, .dropzone.dragging { border-color: var(--brand); background: var(--brand-soft); }
+  .dropzone input[type="file"] { display: none; }
+
+  .dz-icon {
+    width: 40px; height: 40px; border-radius: 12px; margin: 0 auto 8px;
+    background: var(--brand-soft); color: var(--brand);
+    display: grid; place-items: center;
+  }
+
+  .dz-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .dz-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; margin-top: 12px; }
+  .thumbs:empty { margin-top: 0; }
+
+  .thumb { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #f2f4f7; aspect-ratio: 1 / 1; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .thumb .idx {
+    position: absolute; inset-inline-start: 6px; inset-block-start: 6px;
+    background: rgba(11, 18, 32, 0.72); color: #fff;
+    font-size: 10.5px; font-weight: 700; line-height: 1;
+    padding: 4px 6px; border-radius: 7px;
+  }
+
+  .thumb .rm {
+    position: absolute; inset-inline-end: 6px; inset-block-start: 6px;
+    width: 24px; height: 24px; border-radius: 8px; border: none;
+    background: rgba(11, 18, 32, 0.72); color: #fff; cursor: pointer;
+    display: grid; place-items: center; padding: 0;
+    font-size: 14px; line-height: 1;
+  }
+
+  .thumb .rm:hover { background: var(--hi); }
+
+  /* ---------- actions ---------- */
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+
+  .btn {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    padding: 12px 20px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.06s ease, background 0.15s ease, box-shadow 0.15s ease;
+    min-height: 46px;
+  }
+
+  .btn:active { transform: translateY(1px); }
+
+  .btn-primary { background: var(--ink); color: #fff; box-shadow: 0 10px 22px -14px rgba(11, 18, 32, 0.9); flex: 1 1 200px; }
+  .btn-primary:hover:not(:disabled) { background: #16213a; }
+
+  .btn-ghost { background: #fff; color: var(--ink-2); border-color: var(--line-strong); }
+  .btn-ghost:hover:not(:disabled) { background: #f9fafb; }
+
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .spinner {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  .btn.is-loading .spinner { display: block; }
+  .btn.is-loading .btn-label { opacity: 0.9; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .form-note { font-size: 11.5px; color: var(--muted); flex: 1 1 100%; }
+
+  /* ---------- states ---------- */
+  .state { display: none; }
+  .state.show { display: block; animation: fade 0.28s ease both; }
+
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .empty {
+    text-align: center;
+    padding: 26px 18px;
+    color: var(--muted);
+  }
+
+  .empty .icon {
+    width: 46px; height: 46px; border-radius: 14px; margin: 0 auto 10px;
+    background: #f2f4f7; color: var(--ink-2);
+    display: grid; place-items: center;
+  }
+
+  .empty h3 { margin: 0 0 4px; font-size: 14.5px; color: var(--ink); font-weight: 700; }
+  .empty p { margin: 0; font-size: 12.5px; }
+
+  .alert {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 13px;
+    border: 1px solid;
+  }
+
+  .alert-error { background: var(--hi-soft); border-color: #fecdca; color: #912018; }
+  .alert-warn { background: var(--med-soft); border-color: #fedf89; color: #93370d; }
+  .alert .alert-body { min-width: 0; }
+  .alert strong { display: block; font-size: 13px; margin-bottom: 2px; }
+  .alert p { margin: 0; font-size: 12.5px; line-height: 1.6; word-break: break-word; }
+  .alert code { font-size: 11px; background: rgba(0, 0, 0, 0.05); padding: 1px 5px; border-radius: 5px; }
+  .alert-detail { margin: 6px 0 0; font-size: 11px; color: #b42318; opacity: 0.72; unicode-bidi: plaintext; }
+  .alert-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .alert .btn { min-height: 38px; padding: 8px 14px; font-size: 12.5px; }
+
+  /* ---------- skeleton ---------- */
+  .sk { border-radius: 10px; background: linear-gradient(90deg, #eef1f4 25%, #f7f8fa 37%, #eef1f4 63%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; }
+  @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+  .sk-line { height: 12px; margin-bottom: 10px; }
+  .sk-line.w60 { width: 60%; }
+  .sk-line.w40 { width: 40%; }
+  .sk-block { height: 92px; border-radius: 14px; margin-bottom: 10px; }
+
+  /* ---------- result ---------- */
+  .score-card { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+
+  .score-head { display: flex; align-items: center; gap: 14px; }
+
+  .ring { position: relative; width: 88px; height: 88px; flex: none; }
+  .ring svg { transform: rotate(-90deg); display: block; width: 100%; height: 100%; }
+  .ring .track { stroke: #eef1f4; }
+  .ring .bar { stroke-linecap: round; transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+  .ring .val {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-weight: 800; font-size: 22px; letter-spacing: -0.5px;
+  }
+  .ring .val small { display: block; font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-top: -4px; }
+
+  .score-copy { min-width: 0; }
+  .score-band { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 6px; }
+  .score-verdict { font-size: 15px; font-weight: 700; margin: 0 0 4px; line-height: 1.5; }
+  .score-summary { font-size: 12.5px; color: var(--ink-2); margin: 0; }
+
+  .meta-row { display: flex; flex-wrap: wrap; gap: 6px 0; font-size: 11.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 12px; }
+  .meta-row span { display: inline-flex; align-items: center; gap: 5px; }
+  .meta-row span:not(:last-child)::after { content: "·"; margin-inline: 9px; color: #cbd5e1; font-weight: 700; }
+
+  .findings-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .findings-count { font-size: 12px; color: var(--muted); }
+
+  .finding {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    background: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .finding + .finding { margin-top: 10px; }
+
+  .finding::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 3px;
+  }
+
+  .finding.sev-high::before { background: var(--hi); }
+  .finding.sev-medium::before { background: #f79009; }
+  .finding.sev-low::before { background: var(--brand-2); }
+
+  .finding-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+
+  .chip {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .chip-high { background: var(--hi-soft); color: var(--hi); }
+  .chip-medium { background: var(--med-soft); color: var(--med); }
+  .chip-low { background: var(--low-soft); color: var(--low); }
+  .chip-cat { background: #f2f4f7; color: var(--ink-2); font-weight: 600; }
+
+  .finding h4 { margin: 0 0 6px; font-size: 14px; font-weight: 700; line-height: 1.5; }
+  .finding p { margin: 0; font-size: 13px; color: var(--ink-2); }
+
+  .fix {
+    margin-top: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 10px 12px;
+  }
+
+  .fix-label { font-size: 11px; font-weight: 800; color: var(--brand); display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
+  .fix p { font-size: 12.5px; color: var(--ink); }
+
+  .strengths { margin-top: 16px; }
+  .strengths h4 { font-size: 13px; margin: 0 0 8px; font-weight: 700; }
+  .strengths ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .strengths li { display: flex; gap: 8px; font-size: 12.5px; color: var(--ink-2); align-items: flex-start; }
+  .strengths li svg { flex: none; margin-top: 3px; color: var(--brand); }
+
+  .result-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .result-actions .btn { min-height: 40px; padding: 9px 14px; font-size: 12.5px; }
+
+  footer { text-align: center; font-size: 11px; color: #98a2b3; padding: 22px 12px 8px; line-height: 1.7; }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  @media (min-width: 700px) {
+    body { font-size: 15.5px; }
+    .wrap { padding: 0 24px 64px; }
+    .hero h1 { font-size: 27px; }
+    .hero p { font-size: 14px; }
+    .card { padding: 22px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+    .score-card { gap: 22px; }
+    .ring { width: 104px; height: 104px; }
+    .ring .val { font-size: 26px; }
+    .score-summary { font-size: 13px; }
+    .btn-primary { flex: 0 0 auto; }
+    .thumbs { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="pulse-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12h4l2.5-6 4 12 2.5-6H22" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Pulse</div>
+        <div class="brand-sub">مراجعة الإعلانات</div>
+      </div>
+    </div>
+    <span class="topbar-tag">مراجعة سريعة</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>راجع إعلانك قبل ما ينشر</h1>
+    <p>حط بيانات الإعلان وصوره، وPulse هيقولك الناقص، والكلام الضعيف، والمصطلحات الغلط، والصور اللي مش بتخدم الوحدة، وإيه اللي تعدله بالظبط.</p>
+  </div>
+
+  <form class="card" id="review-form" novalidate>
+    <div class="card-head">
+      <h2 class="card-title">بيانات الإعلان</h2>
+      <span class="card-hint">العنوان والوصف مطلوبين</span>
+    </div>
+
+    <div class="grid">
+      <div class="field full" id="field-title">
+        <label for="title">عنوان الإعلان</label>
+        <input type="text" id="title" name="title" maxlength="300" autocomplete="off"
+               placeholder="مثال: شقة 150م للبيع في التجمع الخامس، استلام فوري" />
+        <span class="field-error">اكتب عنوان الإعلان (4 حروف على الأقل).</span>
+      </div>
+
+      <div class="field full" id="field-description">
+        <label for="description">وصف الإعلان</label>
+        <textarea id="description" name="description" maxlength="4000"
+                  placeholder="الصق نص الإعلان زي ما هو منشور أو هينشر، بالكلام اللي هتشوفه العميل."></textarea>
+        <span class="field-error">اكتب الوصف (10 حروف على الأقل).</span>
+      </div>
+
+      <div class="field" id="field-price">
+        <label for="price">السعر <span class="opt">(اختياري)</span></label>
+        <input type="text" id="price" name="price" maxlength="120" inputmode="numeric"
+               placeholder="مثال: 3,200,000 جنيه" />
+        <span class="field-error">اكتب السعر كأرقام.</span>
+      </div>
+
+      <div class="field" id="field-area">
+        <label for="area">المساحة <span class="opt">(اختياري)</span></label>
+        <input type="text" id="area" name="area" maxlength="80" inputmode="numeric"
+               placeholder="مثال: 150 م²" />
+        <span class="field-error">اكتب المساحة بالأرقام.</span>
+      </div>
+
+      <div class="field" id="field-propertyType">
+        <label for="propertyType">نوع العقار <span class="opt">(اختياري)</span></label>
+        <select id="propertyType" name="propertyType">
+          <option value="">اختار النوع</option>
+          <option value="شقة">شقة</option>
+          <option value="فيلا">فيلا</option>
+          <option value="تاون هاوس">تاون هاوس</option>
+          <option value="دوبلكس">دوبلكس</option>
+          <option value="بنتهاوس">بنتهاوس</option>
+          <option value="شاليه">شاليه</option>
+          <option value="مكتب">مكتب</option>
+          <option value="محل تجاري">محل تجاري</option>
+          <option value="أرض">أرض</option>
+          <option value="عقار كامل">عقار كامل</option>
+        </select>
+        <span class="field-error">اختار نوع العقار.</span>
+      </div>
+
+      <div class="field" id="field-location">
+        <label for="location">المنطقة <span class="opt">(اختياري)</span></label>
+        <input type="text" id="location" name="location" maxlength="160"
+               placeholder="مثال: التجمع الخامس، القاهرة الجديدة" />
+        <span class="field-error">اكتب المنطقة.</span>
+      </div>
+
+      <div class="field full" id="field-images">
+        <label for="file-input">صور الإعلان</label>
+        <label class="dropzone" id="dropzone" for="file-input">
+          <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" multiple />
+          <div class="dz-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <path d="m17 8-5-5-5 5" /><path d="M12 3v12" />
+            </svg>
+          </div>
+          <div class="dz-title">اسحب الصور هنا أو اضغط للاختيار</div>
+          <div class="dz-sub">لحد 5 صور، أول صورة هي اللي هتظهر للعميل الأول</div>
+        </label>
+        <div class="thumbs" id="thumbs"></div>
+        <span class="field-error" id="images-error">ضيف صورة واحدة على الأقل.</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" id="submit-btn">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="btn-label">راجع الإعلان</span>
+      </button>
+      <button type="button" class="btn btn-ghost" id="reset-btn">إعادة ضبط</button>
+      <p class="form-note" id="form-note" role="status" aria-live="polite">الصور بتتصغّر على جهازك قبل الإرسال.</p>
+    </div>
+  </form>
+
+  <section class="card empty state show" id="empty-state">
+    <div class="icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <path d="M14 2v6h6" /><path d="M9 15h6" /><path d="M9 11h2" />
+      </svg>
+    </div>
+    <h3>النتيجة هتظهر هنا</h3>
+    <p>كل ملاحظة هتكون معاها المشكلة والتعديل المطلوب، جاهز للنسخ.</p>
+  </section>
+
+  <section class="card state" id="loading-state" aria-busy="true">
+    <div class="score-head" style="margin-bottom:18px">
+      <div class="sk" style="width:104px;height:104px;border-radius:50%"></div>
+      <div style="flex:1;min-width:0">
+        <div class="sk sk-line w40"></div>
+        <div class="sk sk-line w60"></div>
+        <div class="sk sk-line"></div>
+      </div>
+    </div>
+    <div class="sk sk-block"></div>
+    <div class="sk sk-block"></div>
+    <div class="sk sk-line w60"></div>
+    <p class="card-hint" style="margin:14px 0 0" role="status" aria-live="polite" id="loading-note">بنجهز المراجعة وبنبص على الصور، خد ثواني.</p>
+  </section>
+
+  <section class="state" id="error-state" aria-live="polite">
+    <div class="alert alert-error">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px">
+        <circle cx="12" cy="12" r="10" /><path d="M12 8v5" /><path d="M12 16h.01" />
+      </svg>
+      <div class="alert-body">
+        <strong id="error-title">المراجعة ما تمتش</strong>
+        <p id="error-message"></p>
+        <p class="alert-detail" id="error-detail" hidden></p>
+        <div class="alert-actions">
+          <button type="button" class="btn btn-ghost" id="retry-btn">حاول تاني</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card state" id="result-state">
+    <div class="score-card">
+      <div class="ring" id="ring">
+        <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
+          <circle class="track" cx="52" cy="52" r="46" fill="none" stroke-width="9" />
+          <circle class="bar" id="ring-bar" cx="52" cy="52" r="46" fill="none" stroke-width="9"
+                  stroke-dasharray="289.03" stroke-dashoffset="289.03" />
+        </svg>
+        <div class="val"><span id="score-value">0</span><small>من 100</small></div>
+      </div>
+      <div class="score-copy">
+        <span class="score-band" id="score-band"></span>
+        <h2 class="score-verdict" id="score-verdict"></h2>
+        <p class="score-summary" id="score-summary"></p>
+      </div>
+    </div>
+
+    <div class="meta-row" id="meta-row"></div>
+
+    <div style="margin-top:18px">
+      <div class="findings-head">
+        <h3 class="card-title">الملاحظات</h3>
+        <span class="findings-count" id="findings-count"></span>
+      </div>
+      <div id="findings"></div>
+    </div>
+
+    <div class="strengths" id="strengths-wrap" hidden>
+      <h4>حاجات الإعلان عملها صح</h4>
+      <ul id="strengths"></ul>
+    </div>
+
+    <div class="result-actions">
+      <button type="button" class="btn btn-ghost" id="copy-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+        <span>نسخ الملاحظات</span>
+      </button>
+      <button type="button" class="btn btn-ghost" id="again-btn">رجوع للإعلان</button>
+    </div>
+  </section>
+
+  <footer>
+    Pulse · المراجعة استرشادية وبتعتمد على البيانات والصور اللي بتبعتها.<br />
+    مفيش وعود قانونية أو ضمانات سعرية، القرار النهائي ليك.
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var MAX_IMAGES = 5;
+  var MAX_TOTAL_CHARS = 3.2 * 1024 * 1024; // data URL characters kept in the request body
+  var MAX_EDGE = 1400;
+  var JPEG_QUALITY = 0.82;
+  var REQUEST_TIMEOUT_MS = 70000;
+
+  var SEVERITY_LABEL = { high: "حرج", medium: "متوسط", low: "بسيط" };
+  var CATEGORY_LABEL = {
+    completeness: "اكتمال البيانات",
+    copy: "صياغة الوصف",
+    cliches: "كليشيهات وتكرار",
+    terminology: "مصطلحات",
+    photos: "الصور",
+    performance: "أداء الإعلان"
+  };
+
+  var ERROR_COPY = {
+    NO_API_KEY: {
+      title: "السيرفر مش مضبوط",
+      message: "مفتاح Gemini مش متسجل على السيرفر. ضيف GEMINI_API_KEY في إعدادات Vercel واعمل Redeploy."
+    },
+    INVALID_API_KEY: {
+      title: "المفتاح مرفوض",
+      message: "Gemini رفض المفتاح. اتأكد إن القيمة صح ومفعّل عليها الـ Generative Language API في Google AI Studio."
+    },
+    RATE_LIMITED: {
+      title: "وصلت لحد الباقة المجانية",
+      message: "عدد الطلبات على الباقة المجانية خلص مؤقتًا. استنى دقيقة أو استنى لحد ما العداد اليومي يتجدد وحاول تاني."
+    },
+    PAYLOAD_TOO_LARGE: {
+      title: "الصور كبيرة",
+      message: "حجم البيانات أكبر من المسموح. قلل عدد الصور لـ 3 أو استخدم صور أصغر."
+    },
+    IMAGE_TOO_LARGE: {
+      title: "صورة كبيرة",
+      message: "في صورة أكبر من المسموح. صغّرها وحاول تاني."
+    },
+    INVALID_IMAGE_TYPE: {
+      title: "نوع صورة مش مدعوم",
+      message: "استخدم JPG أو PNG أو WebP. صور GIF وHEIC مش مضمونة في كل المتصفحات."
+    },
+    TOO_MANY_IMAGES: {
+      title: "صور كتير",
+      message: "أقصى عدد صور 5 في المراجعة الواحدة."
+    },
+    TIMEOUT: {
+      title: "المراجعة خدت وقت طويل",
+      message: "Gemini اتأخر عن المسموح. حاول تاني، ولو بتكرر، جرب صور أقل."
+    },
+    BLOCKED: {
+      title: "الطلب اترفض",
+      message: "فلتر الأمان في Gemini رفض المحتوى. راجع نص الإعلان أو الصور وحاول تاني."
+    },
+    BAD_MODEL_OUTPUT: {
+      title: "الرد مش مفهوم",
+      message: "الموديل رجّع رد مش منظم. دوس حاول تاني، غالبًا هتظبط من أول مرة."
+    },
+    UPSTREAM_ERROR: {
+      title: "مشكلة مؤقتة في Gemini",
+      message: "السيرفر بتاع Gemini رجّع خطأ. استنى شوية وحاول تاني."
+    },
+    INTERNAL_ERROR: {
+      title: "خطأ غير متوقع",
+      message: "حصل خطأ في السيرفر. حاول تاني."
+    }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var form = $("review-form");
+  var titleInput = $("title");
+  var descInput = $("description");
+  var priceInput = $("price");
+  var areaInput = $("area");
+  var typeInput = $("propertyType");
+  var locationInput = $("location");
+  var fileInput = $("file-input");
+  var dropzone = $("dropzone");
+  var thumbsEl = $("thumbs");
+  var submitBtn = $("submit-btn");
+  var formNote = $("form-note");
+
+  var states = {
+    empty: $("empty-state"),
+    loading: $("loading-state"),
+    error: $("error-state"),
+    result: $("result-state")
+  };
+
+  var images = []; // { id, dataUrl, name }
+  var lastReview = null;
+  var busy = false;
+
+  /* ---------------- state switching ---------------- */
+
+  function showState(name) {
+    Object.keys(states).forEach(function (key) {
+      states[key].classList.toggle("show", key === name);
+    });
+  }
+
+  function setBusy(value) {
+    busy = value;
+    submitBtn.disabled = value;
+    submitBtn.classList.toggle("is-loading", value);
+    submitBtn.querySelector(".btn-label").textContent = value ? "بنجهز المراجعة" : "راجع الإعلان";
+    formNote.textContent = value
+      ? "بنبعت البيانات والصور لـ Gemini، عادة بتاخد من 10 لـ 30 ثانية."
+      : "الصور بتتصغّر على جهازك قبل الإرسال.";
+  }
+
+  /* ---------------- validation ---------------- */
+
+  function markField(id, invalid) {
+    var el = $(id);
+    if (el) el.classList.toggle("invalid", invalid);
+  }
+
+  function validate() {
+    var ok = true;
+    var firstInvalid = null;
+
+    var titleBad = titleInput.value.trim().length < 4;
+    markField("field-title", titleBad);
+    if (titleBad) { ok = false; firstInvalid = firstInvalid || titleInput; }
+
+    var descBad = descInput.value.trim().length < 10;
+    markField("field-description", descBad);
+    if (descBad) { ok = false; firstInvalid = firstInvalid || descInput; }
+
+    var imagesBad = images.length === 0;
+    $("images-error").style.display = imagesBad ? "block" : "none";
+    if (imagesBad) { ok = false; firstInvalid = firstInvalid || dropzone; }
+
+    if (firstInvalid) {
+      firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (typeof firstInvalid.focus === "function") firstInvalid.focus({ preventScroll: true });
+    }
+    return ok;
+  }
+
+  [titleInput, descInput].forEach(function (input) {
+    input.addEventListener("input", function () {
+      if (input === titleInput) markField("field-title", input.value.trim().length < 4 && input.value.length > 0);
+      if (input === descInput) markField("field-description", input.value.trim().length < 10 && input.value.length > 0);
+    });
+  });
+
+  /* ---------------- images ---------------- */
+
+  function renderThumbs() {
+    thumbsEl.innerHTML = "";
+    images.forEach(function (img, index) {
+      var wrap = document.createElement("div");
+      wrap.className = "thumb";
+
+      var el = document.createElement("img");
+      el.src = img.dataUrl;
+      el.alt = "صورة " + (index + 1);
+
+      var idx = document.createElement("span");
+      idx.className = "idx";
+      idx.textContent = String(index + 1);
+
+      var rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "rm";
+      rm.setAttribute("aria-label", "احذف الصورة " + (index + 1));
+      rm.innerHTML = "&times;";
+      rm.addEventListener("click", function () {
+        images.splice(index, 1);
+        renderThumbs();
+      });
+
+      wrap.appendChild(el);
+      wrap.appendChild(idx);
+      wrap.appendChild(rm);
+      thumbsEl.appendChild(wrap);
+    });
+    $("images-error").style.display = "none";
+  }
+
+  function totalChars() {
+    return images.reduce(function (sum, img) { return sum + img.dataUrl.length; }, 0);
+  }
+
+  function note(text) {
+    formNote.textContent = text;
+  }
+
+  function loadImage(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("read-failed")); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error("decode-failed")); };
+        img.onload = function () { resolve(img); };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function toJpegDataUrl(img) {
+    var scale = Math.min(1, MAX_EDGE / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+    var width = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+    var height = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+
+    var canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(img, 0, 0, width, height);
+    return canvas.toDataURL("image/jpeg", JPEG_QUALITY);
+  }
+
+  function addFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) return;
+
+    var room = MAX_IMAGES - images.length;
+    if (room <= 0) {
+      note("أقصى عدد صور 5. احذف صورة الأول لو عايز تضيف غيرها.");
+      return;
+    }
+
+    var accepted = files.slice(0, room);
+    var skipped = files.length - accepted.length;
+    var failures = [];
+    var overflow = false;
+
+    accepted.reduce(function (chain, file) {
+      return chain.then(function () {
+        return loadImage(file).then(function (img) {
+          var dataUrl = toJpegDataUrl(img);
+          if (totalChars() + dataUrl.length > MAX_TOTAL_CHARS) {
+            overflow = true;
+            return;
+          }
+          images.push({ dataUrl: dataUrl, name: file.name || "image" });
+          renderThumbs();
+        }).catch(function () {
+          failures.push(file.name || "صورة");
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      var parts = [];
+      if (skipped > 0) parts.push("اتجاهلنا " + skipped + " صورة (الحد 5).");
+      if (failures.length) parts.push("مقدرناش نقرأ: " + failures.join("، ") + ". حوّلها لـ JPG.");
+      if (overflow) parts.push("في صور اتشالت لأن الحجم الكلي كبير، جرّب صور أقل.");
+      if (parts.length) note(parts.join(" "));
+      else note(images.length + " صورة جاهزة للإرسال.");
+      fileInput.value = "";
+    });
+  }
+
+  fileInput.addEventListener("change", function () { addFiles(fileInput.files); });
+
+  ["dragenter", "dragover"].forEach(function (eventName) {
+    dropzone.addEventListener(eventName, function (event) {
+      event.preventDefault();
+      dropzone.classList.add("dragging");
+    });
+  });
+
+  ["dragleave", "drop"].forEach(function (eventName) {
+    dropzone.addEventListener(eventName, function (event) {
+      event.preventDefault();
+      dropzone.classList.remove("dragging");
+    });
+  });
+
+  dropzone.addEventListener("drop", function (event) {
+    if (event.dataTransfer && event.dataTransfer.files) addFiles(event.dataTransfer.files);
+  });
+
+  /* ---------------- submit ---------------- */
+
+  function payload() {
+    return {
+      title: titleInput.value.trim(),
+      description: descInput.value.trim(),
+      price: priceInput.value.trim(),
+      area: areaInput.value.trim(),
+      propertyType: typeInput.value,
+      location: locationInput.value.trim(),
+      images: images.map(function (img) { return img.dataUrl; })
+    };
+  }
+
+  function scrollToState(node) {
+    setTimeout(function () {
+      if (!node.classList.contains("show")) return;
+      node.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
+  }
+
+  function errorBox(code, message, detail) {
+    var copy = ERROR_COPY[code];
+    $("error-title").textContent = copy ? copy.title : "المراجعة ما تمتش";
+    $("error-message").textContent = (message && message.trim()) ? message : (copy ? copy.message : "حاول تاني.");
+
+    var detailEl = $("error-detail");
+    if (detail) {
+      detailEl.textContent = "تفاصيل تقنية: " + String(detail).slice(0, 180);
+      detailEl.hidden = false;
+    } else {
+      detailEl.hidden = true;
+      detailEl.textContent = "";
+    }
+    showState("error");
+    scrollToState(states.error);
+  }
+
+  function submit() {
+    if (busy) return;
+    if (!validate()) {
+      note("كمّل الحقول المطلوبة الأول.");
+      return;
+    }
+
+    setBusy(true);
+    showState("loading");
+    scrollToState(states.loading);
+    $("loading-note").textContent = "بنجهز المراجعة وبنبص على الصور، خد ثواني.";
+
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT_MS);
+
+    fetch("/api/review", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload()),
+      signal: controller.signal
+    }).then(function (response) {
+      return response.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+
+        if (!response.ok || !data || data.ok === false) {
+          var error = (data && data.error) || {};
+          if (!data) {
+            if (response.status === 413) {
+              throw { code: "PAYLOAD_TOO_LARGE", message: "" };
+            }
+            throw { code: "INTERNAL_ERROR", message: "السيرفر رجّع رد غير متوقع (" + response.status + ")." };
+          }
+          throw { code: error.code || "INTERNAL_ERROR", message: error.message || "", detail: error.detail || "" };
+        }
+        return data;
+      });
+    }).then(function (data) {
+      lastReview = data;
+      renderResult(data);
+      showState("result");
+      note("خلصت. النتيجة تحت.");
+      scrollToState(states.result);
+    }).catch(function (error) {
+      if (error && error.name === "AbortError") {
+        errorBox("TIMEOUT", "");
+      } else if (error && error.code) {
+        errorBox(error.code, error.message, error.detail);
+      } else {
+        errorBox("INTERNAL_ERROR", "مش قادر أوصل للسيرفر. اتأكد إنك متصل بالنت وحاول تاني.");
+      }
+    }).then(function () {
+      clearTimeout(timer);
+      setBusy(false);
+    });
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    submit();
+  });
+
+  $("retry-btn").addEventListener("click", function () {
+    if (images.length === 0) { showState("empty"); return; }
+    submit();
+  });
+
+  $("reset-btn").addEventListener("click", function () {
+    form.reset();
+    images = [];
+    renderThumbs();
+    ["field-title", "field-description", "field-price", "field-area", "field-propertyType", "field-location"].forEach(function (id) {
+      markField(id, false);
+    });
+    $("images-error").style.display = "none";
+    showState("empty");
+    note("الصور بتتصغّر على جهازك قبل الإرسال.");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  $("again-btn").addEventListener("click", function () {
+    showState("empty");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  /* ---------------- render result ---------------- */
+
+  function band(score) {
+    if (score >= 81) return { label: "قوي", color: "#0e7c66", bg: "#ecfdf5" };
+    if (score >= 61) return { label: "كويس", color: "#175cd3", bg: "#eff8ff" };
+    if (score >= 41) return { label: "محتاج شغل", color: "#b54708", bg: "#fffaeb" };
+    return { label: "ضعيف", color: "#d92d20", bg: "#fef3f2" };
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderResult(data) {
+    var review = data.review || {};
+    var meta = data.meta || {};
+    var score = typeof review.score === "number" ? review.score : 0;
+    var tone = band(score);
+
+    var circumference = 2 * Math.PI * 46;
+    var bar = $("ring-bar");
+    bar.setAttribute("stroke-dasharray", circumference.toFixed(2));
+    bar.setAttribute("stroke", tone.color);
+    bar.style.strokeDashoffset = circumference.toFixed(2);
+    requestAnimationFrame(function () {
+      bar.style.strokeDashoffset = (circumference * (1 - score / 100)).toFixed(2);
+    });
+
+    $("score-value").textContent = String(score);
+
+    var bandEl = $("score-band");
+    bandEl.textContent = tone.label;
+    bandEl.style.color = tone.color;
+    bandEl.style.background = tone.bg;
+
+    $("score-verdict").textContent = review.verdict || "مراجعة الإعلان جاهزة";
+    $("score-summary").textContent = review.summary || "";
+
+    var metaRow = $("meta-row");
+    metaRow.innerHTML = "";
+    var chips = [];
+    if (meta.images !== undefined) chips.push(meta.images + " صورة");
+    if (meta.model) chips.push("موديل: " + meta.model);
+    if (meta.ms) chips.push("الوقت: " + (Math.round(meta.ms / 100) / 10) + " ثانية");
+    chips.forEach(function (text) {
+      metaRow.appendChild(el("span", "", text));
+    });
+
+    var findings = Array.isArray(review.findings) ? review.findings : [];
+    var list = $("findings");
+    list.innerHTML = "";
+
+    findings.forEach(function (finding) {
+      var severity = finding.severity || "medium";
+      var card = el("div", "finding sev-" + severity);
+
+      var top = el("div", "finding-top");
+      top.appendChild(el("span", "chip chip-" + severity, SEVERITY_LABEL[severity] || "متوسط"));
+      top.appendChild(el("span", "chip chip-cat", CATEGORY_LABEL[finding.category] || "ملاحظة"));
+      card.appendChild(top);
+
+      card.appendChild(el("h4", "", finding.title || "ملاحظة"));
+      card.appendChild(el("p", "", finding.issue || ""));
+
+      if (finding.fix) {
+        var fix = el("div", "fix");
+        fix.appendChild(el("div", "fix-label", "التعديل المقترح"));
+        fix.appendChild(el("p", "", finding.fix));
+        card.appendChild(fix);
+      }
+
+      list.appendChild(card);
+    });
+
+    var highCount = findings.filter(function (f) { return f.severity === "high"; }).length;
+    $("findings-count").textContent = findings.length + " ملاحظة" + (highCount ? " · " + highCount + " حرجة" : "");
+
+    var strengths = Array.isArray(review.strengths) ? review.strengths : [];
+    var wrap = $("strengths-wrap");
+    var ul = $("strengths");
+    ul.innerHTML = "";
+    if (strengths.length) {
+      strengths.forEach(function (text) {
+        var li = el("li");
+        li.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+        li.appendChild(el("span", "", text));
+        ul.appendChild(li);
+      });
+      wrap.hidden = false;
+    } else {
+      wrap.hidden = true;
+    }
+  }
+
+  /* ---------------- copy ---------------- */
+
+  $("copy-btn").addEventListener("click", function () {
+    if (!lastReview || !lastReview.review) return;
+    var review = lastReview.review;
+    var lines = [];
+    lines.push("مراجعة الإعلان · Pulse");
+    lines.push("الدرجة: " + review.score + "/100");
+    if (review.verdict) lines.push(review.verdict);
+    if (review.summary) lines.push(review.summary);
+    lines.push("");
+    (review.findings || []).forEach(function (finding, index) {
+      lines.push((index + 1) + ") [" + (SEVERITY_LABEL[finding.severity] || "متوسط") + "] " + (finding.title || ""));
+      lines.push("المشكلة: " + (finding.issue || ""));
+      lines.push("التعديل: " + (finding.fix || ""));
+      lines.push("");
+    });
+
+    var text = lines.join("\n");
+    var done = function () {
+      var label = $("copy-btn").querySelector("span");
+      var original = label.textContent;
+      label.textContent = "اتنسخت";
+      setTimeout(function () { label.textContent = original; }, 1600);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  });
+
+  function fallbackCopy(text, done) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); done(); } catch (e) { /* ignore */ }
+    document.body.removeChild(area);
+  }
+})();
+</script>
+</body>
+</html>
