@@ -496,107 +496,288 @@ ${perfBlock}
 ${imagesBlock}`;
 }
 
+function buildBatchPrompt(ads) {
+  const lines = ads.map((a) => [
+    `#${a.listing_id}`,
+    [a.property_type, a.location].filter(Boolean).join(' - ') || 'نوع ومنطقة مش معروفين',
+    a.price ? `سعر ${a.price}` : 'سعر مش مكتوب',
+    `ظهور ${a.impressions || 0}`,
+    `كليكات ${a.clicks || 0}`,
+    `ليدز ${a.leads || 0}`,
+    a.status || '',
+    a.listed_on ? `نزل ${a.listed_on}` : '',
+    a.hint ? `تشخيص التطبيق: ${a.hint}` : '',
+    a.market ? `متوسط السوق في نفس المجموعة: ${a.market}` : '',
+  ].filter(Boolean).join(' | ')).join('\n');
+
+  return `انت مساعد تسويق عقاري شغال جوه تطبيق IJK Pulse، وبتكتب للماركتير خطوات عملية ينفذها بنفسه على إعلاناته على Bayut.
+
+تحت قائمة إعلانات بأرقامها الحقيقية من آخر سحبة. لكل إعلان اكتب من 1 لـ 3 خطوات، والخطوة تكون فعل مباشر ينفذه النهاردة.
+
+قواعد لازم تلتزم بيها:
+1. اعتمد على الأرقام المكتوبة هنا بس. انت مش شايف الإعلان نفسه، فممنوع تخترع أي حاجة عنه: مفيش كلام عن الصور ولا عن الوصف ولا عن الدور ولا المقدم ولا أي معلومة مش موجودة في السطر.
+2. كل خطوة تبدأ بفعل وتكون محددة. "غيّر العنوان وابدأ بالمساحة والمنطقة والسعر" مش "حسّن الإعلان".
+3. رتب الخطوات حسب الأثر: اللي بيوقف الليدز الأول.
+4. لو الإعلان شغال كويس، اكتب خطوة واحدة للحفاظ على اللي شغال (يكرر نفس النوع والمنطقة والسعر).
+5. level: high لو الإعلان بياخد ظهور ومش بيجيب ليدز، أو أقل من نص متوسط السوق. medium لو محتاج تحسين. ok لو شغال كويس.
+6. verdict سطر واحد يقول للماركتير حالة الإعلان بكلامه.
+7. الرد JSON بس، من غير أي كلام قبله أو بعده، ومن غير علامات كود.
+
+شكل الرد بالظبط:
+{"items":[{"listing_id":"1001","level":"high","verdict":"سطر واحد","actions":[{"text":"الخطوة","why":"الرقم اللي بنيت عليه"}]}]}
+
+اكتب عن كل إعلان في القائمة، بنفس الـ listing_id بالظبط، وما تزيدش إعلان مش موجود.
+
+قواعد قراءة الأرقام: ظهور عالي وكليكات قليلة = المشكلة في العنوان والصورة الأولى. كليكات كتير وليدز قليلة = السعر والوصف ورقم التواصل. ظهور قليل = التجديد والـ Hot والعنوان. الإعلان اللي نزل من مدة طويلة محتاج تجديد.
+
+الإعلانات:
+${lines}`;
+}
+
+function normalizeBatch(parsed, ads) {
+  const items = Array.isArray(parsed && parsed.items) ? parsed.items : [];
+  const byId = new Map();
+  for (const item of items) {
+    if (!item || typeof item !== 'object') continue;
+    const id = cleanText(item.listing_id ?? item.id, 40);
+    if (!id) continue;
+    const level = ['high', 'medium', 'ok'].includes(String(item.level || '').toLowerCase())
+      ? String(item.level).toLowerCase()
+      : 'medium';
+    const actions = (Array.isArray(item.actions) ? item.actions : [])
+      .map((a) => (typeof a === 'string'
+        ? { text: cleanText(a, 240), why: '' }
+        : { text: cleanText(a && (a.text ?? a.action), 240), why: cleanText(a && (a.why ?? a.reason), 240) }))
+      .filter((a) => a.text)
+      .slice(0, 4);
+    if (!actions.length) continue;
+    byId.set(id, { listing_id: id, level, verdict: cleanText(item.verdict, 200), actions });
+  }
+  const wanted = ads.map((a) => a.listing_id);
+  const out = wanted.map((id) => byId.get(id)).filter(Boolean);
+  if (!out.length) {
+    throw new AppError(502, 'BAD_MODEL_OUTPUT', 'الموديل رجّع رد من غير خطوات مفهومة. حاول تاني.');
+  }
+  return out;
+}
+
 /* ==================== 🩺 مراجعة إعلان (تاب جوه IJK Pulse) ==================== */
-const RV_MODEL='gemini-helium',RV_LS='ijkpulse_gemini_key',RV_MAXIMG=5,RV_TIMEOUT=70000;
-let RV={ad:null,title:'',desc:'',sz:'',loc:'',cat:'',pr:'',imgs:[],busy:false,probed:false,server:null,key:'',out:null,err:'',note:'',showkey:false};
+const RV_MODEL='gemini-helium',RV_LS='ijkpulse_gemini_key',RV_CACHE='ijkpulse_rev_v1_',RV_MAXIMG=5,RV_TIMEOUT=70000,RV_BATCH=30;
+let RV={deep:null,probed:false,server:null,key:'',showkey:false,busy:false,err:'',note:'',
+ title:'',desc:'',sz:'',imgs:[],out:null,
+ ai:{},fp:'',aiBusy:false,aiErr:'',aiAt:0,source:'rules',cellFp:'',cellOf:null};
 try{RV.key=localStorage.getItem(RV_LS)||''}catch(e){}
 class AppError extends Error{constructor(status,code,message,detail){super(message);this.status=status;this.code=code;this.detail=detail}}
 const RVCAT={completeness:'البيانات',copy:'الوصف',cliches:'كليشيهات',terminology:'المصطلحات',photos:'الصور',performance:'الأداء'};
-const RVSEV={high:['r','مهم'],medium:['a','متوسط'],low:['','بسيط']};
+const RVSEV={high:['r','ابدأ بيه'],medium:['a','متوسط'],ok:['g','شغال'],low:['','بسيط']};
+const RVVER={'ممتاز':'شغال ممتاز','كويس':'شغال كويس','جاب Lead':'جاب ليدز','Clicks بدون Lead':'كليك بدون ليد','بدون Click':'مش بيتضغط','ظهور ضعيف':'ظهور ضعيف','عادي':'متوسط'};
 function rvBand(s){return s>=81?['قوي','g']:s>=61?['كويس','b']:s>=41?['محتاج شغل','a']:['ضعيف','r']}
-function rvRank(r){const c=cls(r);return c==='Clicks بدون Lead'?0:c==='بدون Click'?1:c==='ظهور ضعيف'?2:c==='عادي'?3:c==='جاب Lead'?4:5}
-function rvRow(){if(RV.ad==null)return null;const a=ROWS.filter(r=>String(r[ID])===String(RV.ad));return a[0]||null}
-function rvPerf(){const r=rvRow();if(!r)return null;return{listing_id:String(r[ID]),location:AL[r[LOC]]||r[LOC]||'',property_type:AC[r[CAT]]||r[CAT]||'',status:r[ST]||'',listed_on:r[LD]?String(r[LD]).slice(0,10):'',price:r[PR]?String(r[PR]):'',impressions:r[IM]||0,clicks:r[CK]||0,leads:r[LS]||0}}
-function rvFields(){const r=rvRow();return{title:RV.title.trim(),description:RV.desc.trim(),area:RV.sz.trim(),propertyType:r?(AC[r[CAT]]||r[CAT]||''):(AC[RV.cat]||RV.cat||''),location:r?(AL[r[LOC]]||r[LOC]||''):(AL[RV.loc]||RV.loc||''),price:r?(r[PR]?fm(r[PR]):''):(RV.pr?fm(+RV.pr):''),performance:rvPerf()}}
-function rvImgBytes(){return RV.imgs.reduce((s,x)=>s+Math.floor(String(x.data).split(',')[1].length*3/4),0)}
+function rvScope(){try{return mine()}catch(e){return []}}
+function rvTime(ts){if(!ts)return '';const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 
-async function rvProbe(){if(RV.probed)return;RV.probed=true;
+/* ---------- كاش + بصمة الأرقام ---------- */
+function rvFp(rs){
+ let h=0;rs.forEach(r=>{h=(h*31+ (r[ID]?String(r[ID]).length:0) + (r[IM]||0)*7 + (r[CK]||0)*13 + (r[LS]||0)*17 + Math.round((r[PR]||0)/1000))|0});
+ const scope=ME.role==='manager'?('m:'+(who||'all')):('u:'+ME.owner_name);
+ return (PULLS[0]?PULLS[0].id:'0')+'|'+rs.length+'|'+h+'|'+scope}
+
+function rvCached(fp){try{const raw=localStorage.getItem(RV_CACHE+fp);if(!raw)return null;const d=JSON.parse(raw);if(!d||!d.items)return null;return d}catch(e){return null}}
+function rvStore(fp,items,model){
+ try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(RV_CACHE)===0)keys.push(k)}
+  keys.map(k=>{try{return {k,ts:(JSON.parse(localStorage.getItem(k))||{}).ts||0}}catch(e){return {k,ts:0}}})
+   .sort((a,b)=>b.ts-a.ts).slice(2).forEach(x=>localStorage.removeItem(x.k));
+  localStorage.setItem(RV_CACHE+fp,JSON.stringify({ts:Date.now(),model:model||RV_MODEL,items}))}catch(e){}}
+
+/* ---------- تحليل من الأرقام (بيشتغل دايمًا، من غير نت) ---------- */
+function rvCells(rs,fp){
+ if(RV.cellFp===fp&&RV.cellOf)return RV.cellOf;
+ const m=new Map();
+ try{mkCells(rs).forEach(x=>{if(x&&x.rs)x.rs.forEach(r=>m.set(String(r[ID]),x))})}catch(e){}
+ RV.cellFp=fp;RV.cellOf=m;return m}
+
+function rvMarket(r,cell){
+ if(!cell||!cell.m)return '';
+ return cell.m.toFixed(1)+' ليد للإعلان';
+}
+
+function rvLevel(r,cell){
+ const c=cls(r);
+ if(c==='Clicks بدون Lead'||c==='بدون Click')return 'high';
+ if(cell&&cell.m>=.3&&cell.l<=cell.m*.5)return 'high';
+ if(c==='ظهور ضعيف'||c==='عادي')return 'medium';
+ return 'ok'}
+
+function rvRules(r,cell){
+ const out=[],im=r[IM]||0,ck=r[CK]||0,ls=r[LS]||0,ar=AL[r[LOC]]||r[LOC]||'',age=(function(){try{return dAge(r)}catch(e){return null}})();
+ const add=(text,why)=>out.push({text,why});
+ if(ck>=10&&ls===0)add('راجع السعر الأول: قارنه بأقرب 3 إعلانات في '+ar+'، ولو أعلى منهم نزّله أو حط تقسيط.','الإعلان جاب '+ck+' كليك و 0 ليد من '+fm(im)+' ظهور، يعني الناس بتدخل ومبتتصلش.');
+ if(ck>0&&ls===0)add('حط رقم واتساب في أول الوصف وفي آخر العنوان.','مفيش ولا ليد من '+ck+' كليك.');
+ if(ck===0&&im>=100)add('غيّر الصورة الأولى والعنوان، وابدأ العنوان بالمساحة والمنطقة والسعر.','ظهور '+fm(im)+' و 0 كليك، يعني الإعلان بيظهر ومحدش بيدوس.');
+ if(ck===0&&im<100)add('جدّد الإعلان، وشوف لو محتاج Hot، وعدّل العنوان بكلمات البحث في '+ar+'.','ظهور '+fm(im)+' بس، الإعلان مش واصل لناس كتير.');
+ if(cell&&cell.m>=.3&&cell.l<=cell.m*.5)add('حسّن العنوان والصور والسعر: المجموعة دي في السوق بتجيب '+cell.m.toFixed(1)+' ليد للإعلان وانت '+cell.l.toFixed(1)+'.','عندنا '+cell.n+' إعلان في نفس المجموعة وأداؤهم أقل من نص السوق.');
+ if(age!=null&&age>=14)add('جدّد الإعلان أو انزله تاني بشكل جديد.','عدى '+age+' يوم من غير تجديد.');
+ if(!out.length)add('كمّل بنفس النوع والمنطقة والسعر، واعمل إعلان جديد على نفس الأسلوب.','الإعلان شغال: '+ls+' ليد من '+fm(im)+' ظهور.');
+ return out.slice(0,3)}
+
+/* ---------- دمج كلام الـ AI مع تحليل الأرقام ---------- */
+function rvItem(r,cell){
+ const id=String(r[ID]),ai=RV.ai&&RV.ai[id];
+ const base={level:rvLevel(r,cell),verdict:RVVER[cls(r)]||cls(r),actions:rvRules(r,cell),ai:false};
+ if(ai&&ai.actions&&ai.actions.length){
+  return {level:ai.level||base.level,verdict:ai.verdict||base.verdict,actions:ai.actions.slice(0,3),ai:true};
+ }
+ return base}
+
+/* ---------- نداء واحد لكل الإعلانات ---------- */
+function rvAdsPayload(rs,cells){
+ return rs.slice(0,RV_BATCH).map(r=>({listing_id:String(r[ID]),location:AL[r[LOC]]||r[LOC]||'',property_type:AC[r[CAT]]||r[CAT]||'',status:r[ST]||'',price:r[PR]?String(r[PR]):'',listed_on:r[LD]?String(r[LD]).slice(0,10):'',impressions:r[IM]||0,clicks:r[CK]||0,leads:r[LS]||0,hint:cls(r),market:rvMarket(r,cells.get(String(r[ID])))}))}
+
+async function rvBatch(rs,fp,cells){
+ if(RV.aiBusy)return;
+ RV.aiBusy=true;RV.aiErr='';render();
+ const ads=rvAdsPayload(rs,cells);
+ let items=null,model='';
+ try{
+  if(RV.server!==false){
+   const c=new AbortController(),t=setTimeout(()=>c.abort(),RV_TIMEOUT);
+   try{
+    const r=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ads}),signal:c.signal});
+    const txt=await r.text();let d=null;try{d=txt?JSON.parse(txt):null}catch(e){}
+    if(d&&d.ok&&Array.isArray(d.items)){items=d.items;model=(d.meta&&d.meta.model)||RV_MODEL;RV.server=true}
+    else if(d&&d.ok===false){
+     const code=(d.error||{}).code||'';
+     if(code==='NO_API_KEY'&&RV.key){RV.server=false}
+     else throw new Error((d.error&&d.error.message)||'السيرفر رجّع خطأ.')
+    }else RV.server=false;
+   }finally{clearTimeout(t)}
+  }
+  if(!items){
+   if(!RV.key){RV.source='rules';RV.aiBusy=false;RV.aiErr='';render();return}
+   items=await rvGeminiBatch(ads);model=RV_MODEL;
+  }
+  const map={};items.forEach(x=>{if(x&&x.listing_id)map[String(x.listing_id)]=x});
+  RV.ai=map;RV.aiAt=Date.now();RV.source='ai';RV.aiErr='';
+  rvStore(fp,map,model);
+ }catch(e){RV.aiErr=(e&&e.message)||'مش قادر أجيب المراجعة دلوقتي.';RV.source='rules'}
+ RV.aiBusy=false;render()}
+
+async function rvGeminiBatch(ads){
+ const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(RV_MODEL)+':generateContent';
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),RV_TIMEOUT);
+ let resp;
+ try{resp=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':RV.key},body:JSON.stringify({contents:[{role:'user',parts:[{text:buildBatchPrompt(ads)}]}],generationConfig:{temperature:0.4}}),signal:c.signal})}
+ catch(e){throw new Error(e&&e.name==='AbortError'?'المراجعة خدت وقت طويل.':'مش قادر أوصل لـ Gemini. اتأكد من النت.')}
+ finally{clearTimeout(t)}
+ const raw=await resp.text();let d=null;try{d=raw?JSON.parse(raw):null}catch(e){}
+ if(!resp.ok){const msg=(d&&d.error&&d.error.message)||'';
+  if(resp.status===401||resp.status===403||/API key not valid/i.test(msg))throw new Error('المفتاح مرفوض. راجع مفتاحك.');
+  if(resp.status===429)throw new Error('وصلت لحد الاستخدام المسموح. استنى شوية.');
+  throw new Error('Gemini رجّع خطأ ('+resp.status+').')}
+ if(!d)throw new Error('رد Gemini مش مفهوم.');
+ const cand=(d.candidates||[])[0];if(!cand)throw new Error('Gemini رجّع رد فاضي.');
+ const text=((cand.content&&cand.content.parts)||[]).map(p=>typeof p.text==='string'?p.text:'').join('').trim();
+ const j=extractJson(text);if(!j)throw new Error('رد الموديل مش JSON صالح.');
+ return normalizeBatch(j,ads)}
+
+function rvEnsure(){
+ const rs=rvScope();if(!rs.length)return;
+ const fp=rvFp(rs);if(RV.fp===fp)return;
+ if(RV.server===null)return;
+ RV.fp=fp;
+ const c=rvCached(fp);
+ if(c){RV.ai=c.items||{};RV.aiAt=c.ts||0;RV.source='ai';RV.aiErr='';return}
+ RV.ai={};RV.aiAt=0;RV.aiErr='';
+ if(RV.server===false&&!RV.key){RV.source='rules';return}
+ rvBatch(rs,fp,rvCells(rs,fp))}
+
+async function rvProbe(){
+ if(RV.probed)return;RV.probed=true;
  try{const r=await fetch('/api/review',{method:'GET',cache:'no-store'});const ct=(r.headers.get('content-type')||'').toLowerCase();const d=ct.indexOf('json')>=0?await r.json().catch(()=>null):null;RV.server=!!(d&&d.ok===false&&d.error)}
  catch(e){RV.server=false}
  if(tab==='rv')render()}
 
-function rvModeNote(){
- if(RV.server===null)return '<small style="color:var(--mu);display:block;margin-top:6px">بشوف السيرفر...</small>';
- if(RV.server)return '<small style="color:var(--mu);display:block;margin-top:6px">وضع السيرفر — المفتاح محفوظ على Vercel.</small>';
- return '<small style="color:var(--mu);display:block;margin-top:6px">وضع محلي — مفيش سيرفر، والمفتاح محفوظ في المتصفح ده بس.'+(RV.key?' <a href="#" id="rvkchg" style="color:var(--nv)">تغيير المفتاح</a>':'')+'</small>'}
+/* ---------- واجهة ---------- */
+function rvStatusLine(){
+ if(RV.server===null)return '<small style="color:var(--mu);display:block;margin-top:6px">بجهز المراجعة...</small>';
+ if(RV.aiBusy)return '<small style="color:var(--mu);display:block;margin-top:6px">بكتب الخطوات من أرقام آخر سحبة...</small>';
+ const when=RV.aiAt?' · آخر تحديث '+rvTime(RV.aiAt):'';
+ if(RV.source==='ai'&&RV.aiAt)return '<small style="color:var(--mu);display:block;margin-top:6px">المراجعة محفوظة على جهازك'+(RV.server?' وبتتجاب من السيرفر':'')+when+'. بتتحدث لوحدها لما تعمل سحبة جديدة أو الأرقام تتغير.</small>';
+ const why=RV.server===false?'مفيش سيرفر ومفيش مفتاح، فالتعديلات جاية من أرقامك مباشرة.':(RV.aiErr?('الـ AI مش متاح دلوقتي ('+esc(RV.aiErr)+')، والتعديلات جاية من أرقامك مباشرة.'):'التعديلات جاية من أرقامك مباشرة.');
+ return '<small style="color:var(--mu);display:block;margin-top:6px">'+why+' <a href="#" id="rvretry" style="color:var(--nv)">جرّب تاني</a></small>'}
 
-function rvPickHtml(){
- if(!ROWS.length)return '';
+function rvCard(r,cell){
+ const it=rvItem(r,cell),s=RVSEV[it.level]||RVSEV.medium;
  const isM=ME.role==='manager';
- const rs=mine().slice().sort((a,b)=>rvRank(a)-rvRank(b)),cut=rs.slice(0,12);
- let h='<div class="c"><h2>📋 إعلانات محتاجة مراجعة</h2>';
- if(!rs.length){h+='<div class="e">مفيش إعلانات تحت إيدك دلوقتي.</div>'}
- else{
-  h+='<p style="color:var(--mu);margin:0 0 8px">اختار إعلان، وهجيب أرقامه من آخر سحبة وأقولك تعدل إيه.</p><div class="t"><table><tr><th>الإعلان</th>'+(isM?'<th>الماركتير</th>':'')+'<th>المنطقة</th><th>السعر</th><th>ظهور</th><th>Clicks</th><th>Leads</th><th>التشخيص</th><th></th></tr>'+
-   cut.map(x=>'<tr class="rvrow" data-id="'+esc(String(x[ID]))+'" style="cursor:pointer"><td>'+x[ID]+'</td>'+(isM?'<td>'+esc(x[OW])+'</td>':'')+'<td>'+esc(AL[x[LOC]]||x[LOC])+' - '+esc(AC[x[CAT]]||x[CAT])+'</td><td>'+m1(x[PR])+'</td><td>'+fm(x[IM])+'</td><td>'+x[CK]+'</td><td>'+x[LS]+'</td><td class="'+tg(cls(x))+'">'+cls(x)+'</td><td><button class="btn ghost rvp" data-id="'+esc(String(x[ID]))+'">راجع</button></td></tr>').join('')+'</table></div>';
-  if(rs.length>cut.length)h+='<small style="color:var(--mu)">أول '+cut.length+' إعلان من '+rs.length+'. استخدم الفلاتر فوق لو إعلانك مش موجود.</small>';
+ return '<div class="c dc '+s[0]+'">'+
+  '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><b>#'+r[ID]+' — '+esc(AC[r[CAT]]||r[CAT]||'')+' في '+esc(AL[r[LOC]]||r[LOC]||'')+'</b><span class="p '+s[0]+'">'+s[1]+'</span></div>'+
+  '<small style="color:var(--mu);display:block;margin:3px 0 6px">'+(isM?esc(r[OW])+' · ':'')+m1(r[PR])+' جنيه · ظهور '+fm(r[IM])+' · كليكس '+r[CK]+' · ليدز '+r[LS]+(r[ST]?' · '+esc(r[ST]):'')+(r[LD]?' · نزل '+esc(String(r[LD]).slice(0,10)):'')+'</small>'+
+  (it.verdict?'<div style="font-weight:700;margin:0 0 4px">'+esc(it.verdict)+'</div>':'')+
+  it.actions.map(a=>'<div style="margin:6px 0"><div style="color:var(--nv);font-weight:700">👉 '+esc(a.text)+'</div>'+(a.why?'<small style="color:var(--mu)">'+esc(a.why)+'</small>':'')+'</div>').join('')+
+  (isM?'<div class="row" style="margin-top:8px"><button class="btn ghost rvdeep" data-id="'+esc(String(r[ID]))+'">🔬 راجع النص والصور</button></div>':'')+
+  '</div>'}
+
+function rvGroup(rs,cells,label){
+ const order={high:0,medium:1,ok:2};
+ const list=rs.slice().sort((a,b)=>{const A=rvItem(a,cells.get(String(a[ID]))),B=rvItem(b,cells.get(String(b[ID])));const d=(order[A.level]??3)-(order[B.level]??3);return d||((b[IM]||0)-(a[IM]||0))});
+ return (label?'<h2 style="margin:16px 4px 8px;font-size:17px">'+esc(label)+' <small style="color:var(--mu);font-weight:400">('+rs.length+' إعلان)</small></h2>':'')+list.map(r=>rvCard(r,cells.get(String(r[ID])))).join('')}
+
+function vRv(){
+ let h='<div class="c"><h2>🩺 مراجعة إعلان</h2><p style="margin:0">بيبص على إعلاناتك من آخر سحبة ويكتبلك تعدل إيه في كل إعلان. مش محتاج تعمل حاجة، ولا ترفع صور ولا تلصق نص.</p>'+rvStatusLine()+'</div>';
+ const rs=rvScope();
+ if(!rs.length)return h+'<div class="c"><div class="e">مفيش إعلانات لسه. أول ما الشيتات تترفع هتلاقي هنا تعدل إيه في كل إعلان.</div></div>';
+ const fp=rvFp(rs),cells=rvCells(rs,fp);
+ rvEnsure();
+ const items=rs.map(r=>rvItem(r,cells.get(String(r[ID]))));
+ const high=items.filter(x=>x.level==='high').length,leads=rs.filter(r=>r[LS]>0).length;
+ h+='<div class="k k4"><div><b>'+rs.length+'</b><span>إعلان</span></div><div><b>'+high+'</b><span>ابدأ بيهم</span></div><div><b>'+leads+'</b><span>جابوا ليدز</span></div><div><b>'+fm(rs.reduce((s,r)=>s+(r[IM]||0),0))+'</b><span>ظهور</span></div></div>';
+ if(ME.role==='manager'){
+  const g={};rs.forEach(r=>{(g[r[OW]]=g[r[OW]]||[]).push(r)});
+  Object.keys(g).sort().forEach(o=>{h+=rvGroup(g[o],cells,o)});
+ }else{
+  h+=rvGroup(rs,cells,'');
  }
- return h+'</div>'}
+ if(RV.deep)h+=rvDeepHtml();
+ return h}
 
-function rvAdHtml(){
- const r=rvRow();if(!r)return '';
- return '<div class="c"><h2>🎯 الإعلان المختار</h2><p style="margin:0"><b>#'+r[ID]+'</b> — '+esc(AC[r[CAT]]||r[CAT])+' في '+esc(AL[r[LOC]]||r[LOC])+' — '+m1(r[PR])+' جنيه</p>'+
-  '<p style="color:var(--mu);margin:4px 0 0">ظهور '+fm(r[IM])+' | Clicks '+r[CK]+' | Leads '+r[LS]+(r[ST]?' | '+esc(r[ST]):'')+' | نزل '+esc(String(r[LD]||'-').slice(0,10))+'</p>'+
-  '<div class="row" style="margin-top:10px"><button class="btn ghost" id="rvclr">✖ شيل الاختيار</button></div></div>'}
-
-function rvFormHtml(){
- const r=rvRow();
- let h='<div class="c"><h2>✍️ '+(r?'نص الإعلان وصوره':'بيانات الإعلان')+'</h2>';
- h+='<p style="color:var(--mu);margin:0 0 10px">'+(r?'الصق العنوان والوصف زي ما هما منشورين، وحط صور الإعلان.':'مش لازم تختار إعلان من الجدول، تقدر تراجع أي إعلان ببياناته.')+'</p>';
+/* ---------- المراجعة العميقة (اختيارية، للمدير) ---------- */
+function rvDeepHtml(){
+ const r=ROWS.filter(x=>String(x[ID])===String(RV.deep))[0];
+ if(!r)return '';
+ let h='<div class="c"><h2>🔬 مراجعة نص وصور الإعلان #'+r[ID]+'</h2><p style="color:var(--mu);margin:0 0 10px">دي زيادة اختيارية: الصق نص الإعلان وحط صوره، والمراجعة هتبقى على الكلام والصور مش على الأرقام بس.</p>';
  h+='<div class="row"><label style="flex:1 1 100%">عنوان الإعلان<input id="rvt" value="'+esc(RV.title)+'" placeholder="زي ما هو منشور" style="width:100%"></label></div>';
- h+='<div class="row"><label style="flex:1 1 100%">وصف الإعلان<textarea id="rvd" rows="6" placeholder="الصق الوصف كامل">'+esc(RV.desc)+'</textarea></label></div>';
- if(!r){
-  h+='<div class="row"><label>المنطقة<select id="rvl"><option value="">—</option>'+Object.keys(AL).map(k=>'<option value="'+esc(k)+'"'+(RV.loc===k?' selected':'')+'>'+esc(AL[k])+'</option>').join('')+'</select></label>'+
-     '<label>النوع<select id="rvc"><option value="">—</option>'+Object.keys(AC).map(k=>'<option value="'+esc(k)+'"'+(RV.cat===k?' selected':'')+'>'+esc(AC[k])+'</option>').join('')+'</select></label>'+
-     '<label>السعر (جنيه)<input id="rvp" type="number" value="'+esc(RV.pr)+'" style="width:150px"></label></div>';
- }
- h+='<div class="row"><label>المساحة (م²)<input id="rvz" type="number" value="'+esc(RV.sz)+'" style="width:120px"></label></div>';
+ h+='<div class="row"><label style="flex:1 1 100%">وصف الإعلان<textarea id="rvd" rows="5" placeholder="الصق الوصف كامل">'+esc(RV.desc)+'</textarea></label></div>';
  h+='<label class="drop" id="rvdz">📷 اضغط أو اسحب صور الإعلان هنا<input id="rvf" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden></label>';
- if(RV.imgs.length){
-  h+='<div class="row" style="margin-top:10px">'+RV.imgs.map((x,i)=>'<span style="position:relative;display:inline-block"><img src="'+x.data+'" alt="" style="width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid var(--bd);display:block"><button class="btn ghost rvx" data-i="'+i+'" style="position:absolute;top:-8px;inset-inline-start:-8px;padding:2px 8px;min-height:0;font-size:12px">✖</button></span>').join('')+'</div>';
-  h+='<small style="color:var(--mu)">'+RV.imgs.length+' صورة · '+(Math.round(rvImgBytes()/1024))+' كيلوبايت بعد التصغير</small>';
- }
- h+='<div class="row" style="margin-top:12px"><button class="btn" id="rvs"'+(RV.busy?' disabled':'')+'>'+(RV.busy?'⏳ براجع...':'🔍 راجع الإعلان')+'</button><button class="btn ghost" id="rvreset">مسح</button></div>';
+ if(RV.imgs.length)h+='<div class="row" style="margin-top:10px">'+RV.imgs.map((x,i)=>'<span style="position:relative;display:inline-block"><img src="'+x.data+'" alt="" style="width:70px;height:70px;object-fit:cover;border-radius:12px;border:1px solid var(--bd);display:block"><button class="btn ghost rvx" data-i="'+i+'" style="position:absolute;top:-8px;inset-inline-start:-8px;padding:2px 8px;min-height:0;font-size:12px">✖</button></span>').join('')+'</div>';
+ h+='<div class="row" style="margin-top:12px"><button class="btn" id="rvs"'+(RV.busy?' disabled':'')+'>'+(RV.busy?'⏳ براجع...':'🔍 راجع النص والصور')+'</button><button class="btn ghost" id="rvclose">✖ إلغاء</button></div>';
  if(RV.err)h+='<div class="n" style="background:var(--rb);color:var(--rd);margin-top:10px">'+esc(RV.err)+'</div>';
- if(RV.note)h+='<div class="n" style="margin-top:10px">'+esc(RV.note)+'</div>';
+ if(RV.out)h+=rvOutHtml();
  return h+'</div>'}
-
-function rvKeyHtml(){
- if(RV.server!==false)return '';
- if(RV.key&&!RV.showkey)return '';
- return '<div class="c"><h2>🔑 مفتاح Gemini</h2><p style="color:var(--mu);margin:0 0 10px">عشان المراجعة تشتغل على جهازك من غير سيرفر، محتاج مفتاح من <b>aistudio.google.com/apikey</b>. بيتحفظ في المتصفح ده بس ومش بيتبعت لحد.</p>'+
-  '<div class="row"><label style="flex:1 1 240px">المفتاح<input id="rvk" type="password" autocomplete="off" placeholder="AIza..." style="width:100%"></label><button class="btn" id="rvks">حفظ</button>'+(RV.key?'<button class="btn ghost" id="rvkx">إلغاء</button>':'')+'</div></div>'}
 
 function rvOutHtml(){
  const o=RV.out;if(!o)return '';
  const v=o.review||{},score=typeof v.score==='number'?v.score:0,b=rvBand(score),fs=v.findings||[],st=v.strengths||[];
- let h='<div class="c" id="rvout"><div class="th"><span>درجة الإعلان</span><span class="p '+b[1]+'">'+b[0]+'</span></div>'+
-  '<div style="line-height:1.15;margin:6px 0 0"><span style="font-size:44px;font-weight:800;color:var(--nv)">'+score+'</span><span style="font-size:15px;color:var(--mu);font-weight:700"> من 100</span></div>'+
+ let h='<div id="rvout" style="margin-top:14px"><div class="th"><span>درجة الإعلان</span><span class="p '+b[1]+'">'+b[0]+'</span></div>'+
+  '<div style="line-height:1.15;margin:6px 0 0"><span style="font-size:38px;font-weight:800;color:var(--nv)">'+score+'</span><span style="font-size:14px;color:var(--mu);font-weight:700"> من 100</span></div>'+
   '<div class="bar" style="margin:8px 0 12px"><i style="width:'+Math.max(0,Math.min(100,score))+'%"></i></div>'+
   (v.verdict?'<p style="margin:0 0 6px"><b>'+esc(v.verdict)+'</b></p>':'')+
   (v.summary?'<p style="color:var(--mu);margin:0">'+esc(v.summary)+'</p>':'')+
-  '<small style="color:var(--mu);display:block;margin-top:8px">'+RV.imgs.length+' صورة · '+(o.mode==='server'?'سيرفر':'محلي')+(o.meta&&o.meta.ms?' · '+(Math.round(o.meta.ms/100)/10)+' ثانية':'')+(o.meta&&o.meta.model?' · '+esc(o.meta.model):'')+'</small>'+
   '<div class="row" style="margin-top:10px"><button class="btn ghost" id="rvcpy">📋 انسخ الملاحظات</button></div></div>';
- if(fs.length){
-  h+='<div class="c"><h2>🔧 عدّل إيه ('+fs.length+')</h2><small style="color:var(--mu)">من الأخطر للأقل. ابدأ بأول واحدة.</small></div>';
-  h+=fs.map(f=>{const s=RVSEV[f.severity]||RVSEV.medium;return '<div class="c dc '+s[0]+'"><b>'+esc(f.title||'ملاحظة')+'</b> <span class="p">'+esc(RVCAT[f.category]||'')+'</span> <span class="p '+s[0]+'">'+s[1]+'</span>'+
+ fs.forEach(f=>{const s=RVSEV[f.severity]||RVSEV.medium;
+  h+='<div class="c dc '+s[0]+'"><b>'+esc(f.title||'ملاحظة')+'</b> <span class="p">'+esc(RVCAT[f.category]||'')+'</span>'+
    (f.fix?'<div style="margin:6px 0;color:var(--nv);font-weight:700">👉 '+esc(f.fix)+'</div>':'')+
-   (f.issue?'<details><summary style="cursor:pointer;color:var(--mu)">ليه؟</summary><p>'+esc(f.issue)+'</p></details>':'')+'</div>'}).join('');
- }
- if(st.length)h+='<div class="c"><h2>✅ اللي عملته صح</h2><ul style="margin:0;padding-inline-start:20px">'+st.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
+   (f.issue?'<details><summary style="cursor:pointer;color:var(--mu)">ليه؟</summary><p>'+esc(f.issue)+'</p></details>':'')+'</div>'});
+ if(st.length)h+='<div style="margin-top:10px"><b>✅ اللي عمله صح</b><ul style="margin:4px 0;padding-inline-start:20px">'+st.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
  return h}
 
-function vRv(){
- return '<div class="c"><h2>🩺 مراجعة إعلان</h2><p style="margin:0">ده مساعدك على كل إعلان: بيبص على النص والصور وأرقام الإعلان من آخر سحبة، ويقولك تعدل إيه عشان يجيب استفسارات جدية.</p>'+rvModeNote()+'</div>'+
-  rvPickHtml()+rvAdHtml()+rvFormHtml()+rvKeyHtml()+rvOutHtml()}
-
 function rvCopyText(){
- const o=RV.out;if(!o)return '';const v=o.review||{},r=rvRow();
+ const o=RV.out;if(!o)return '';const v=o.review||{},r=RV.deep?ROWS.filter(x=>String(x[ID])===String(RV.deep))[0]:null;
  let t='*مراجعة إعلان'+(r?' #'+r[ID]:'')+' — IJK Pulse*\nدرجة: '+(v.score||0)+'/100 — '+(v.verdict||'')+'\n'+(v.summary||'')+'\n';
  (v.findings||[]).forEach((f,i)=>{t+='\n'+(i+1)+'. '+(f.title||'')+'\n   👉 '+(f.fix||'')+'\n   '+(f.issue||'')});
  if((v.strengths||[]).length)t+='\n\nاللي عمله صح:\n'+(v.strengths||[]).map(x=>'- '+x).join('\n');
  return t}
 
+/* ---------- صور ---------- */
+function rvImgBytes(){return RV.imgs.reduce((s,x)=>s+Math.floor(String(x.data).split(',')[1].length*3/4),0)}
 function rvShrink(file){
  return new Promise((res,rej)=>{
   const url=URL.createObjectURL(file),img=new Image();
@@ -613,15 +794,16 @@ function rvShrink(file){
 
 async function rvAdd(files){
  const list=[...files].filter(f=>/^image\//.test(f.type));
- RV.err='';RV.note='';
+ RV.err='';
  if(!list.length){RV.err='الملفات دي مش صور. استخدم JPG أو PNG.';render();return}
  for(const f of list){
-  if(RV.imgs.length>=RV_MAXIMG){RV.note='أقصى '+RV_MAXIMG+' صور للإعلان.';break}
-  try{const im=await rvShrink(f);RV.imgs.push(im);if(rvImgBytes()>2.8e6){RV.imgs.pop();RV.note='الصور كبرت أوي. شيل صورة أو استخدم صور أصغر.';break}}
+  if(RV.imgs.length>=RV_MAXIMG){RV.err='أقصى '+RV_MAXIMG+' صور.';break}
+  try{const im=await rvShrink(f);RV.imgs.push(im);if(rvImgBytes()>2.8e6){RV.imgs.pop();RV.err='الصور كبرت أوي. شيل صورة أو استخدم صور أصغر.';break}}
   catch(e){RV.err='مش قادر أقرا الصورة: '+f.name+' — جرّب JPG أو PNG.'}
  }
  render()}
 
+/* ---------- مراجعة نص وصور لإعلان واحد ---------- */
 async function rvGemini(fields){
  const parts=RV.imgs.map(x=>({inline_data:{mime_type:x.mime,data:String(x.data).split(',')[1]}}));
  parts.push({text:buildPrompt(fields,RV.imgs.length)});
@@ -634,68 +816,61 @@ async function rvGemini(fields){
  const raw=await resp.text();let d=null;try{d=raw?JSON.parse(raw):null}catch(e){}
  if(!resp.ok){const msg=(d&&d.error&&d.error.message)||'';
   if(resp.status===401||resp.status===403||/API key not valid/i.test(msg))throw new Error('المفتاح مرفوض. اتأكد إنه صح من aistudio.google.com/apikey.');
-  if(resp.status===429)throw new Error('وصلت لحد الاستخدام المسموح على الباقة المجانية. استنى شوية وحاول تاني.');
+  if(resp.status===429)throw new Error('وصلت لحد الاستخدام المسموح. استنى شوية وحاول تاني.');
   if(resp.status===400||resp.status===404)throw new Error('Gemini رفض الطلب: '+(msg||resp.status));
   throw new Error('Gemini رجّع خطأ ('+resp.status+'). '+(msg||''))}
- if(!d)throw new Error('رد Gemini مش مفهوم. حاول تاني.');
+ if(!d)throw new Error('رد Gemini مش مفهوم.');
  if(d.promptFeedback&&d.promptFeedback.blockReason)throw new Error('الطلب اترفض من فلتر الأمان في Gemini.');
- const cand=(d.candidates||[])[0];
- if(!cand)throw new Error('Gemini رجّع رد فاضي. حاول تاني.');
+ const cand=(d.candidates||[])[0];if(!cand)throw new Error('Gemini رجّع رد فاضي.');
  const text=((cand.content&&cand.content.parts)||[]).map(p=>typeof p.text==='string'?p.text:'').join('').trim();
- if(!text)throw new Error(cand.finishReason==='SAFETY'?'رد الموديل اترفض من فلتر الأمان.':'Gemini رجّع رد فاضي. حاول تاني.');
- const j=extractJson(text);
- if(!j)throw new Error(cand.finishReason==='MAX_TOKENS'?'رد الموديل اتقطع. جرّب بصور أقل.':'رد الموديل مش JSON صالح. حاول تاني.');
+ if(!text)throw new Error(cand.finishReason==='SAFETY'?'رد الموديل اترفض من فلتر الأمان.':'Gemini رجّع رد فاضي.');
+ const j=extractJson(text);if(!j)throw new Error('رد الموديل مش JSON صالح. حاول تاني.');
  return normalizeReview(j)}
+
+function rvPerf(r){if(!r)return null;return{listing_id:String(r[ID]),location:AL[r[LOC]]||r[LOC]||'',property_type:AC[r[CAT]]||r[CAT]||'',status:r[ST]||'',listed_on:r[LD]?String(r[LD]).slice(0,10):'',price:r[PR]?String(r[PR]):'',impressions:r[IM]||0,clicks:r[CK]||0,leads:r[LS]||0}}
 
 async function rvGo(){
  if(RV.busy)return;
- const f=rvFields();
- if(!f.title||f.title.length<4){RV.err='اكتب عنوان الإعلان الأول.';render();return}
- if(!f.description||f.description.length<10){RV.err='اكتب وصف الإعلان الأول.';render();return}
- RV.busy=true;RV.err='';RV.note='';RV.out=null;render();
- const payload={title:f.title,description:f.description,price:f.price,area:f.area,propertyType:f.propertyType,location:f.location,images:RV.imgs.map(x=>x.data),performance:f.performance};
+ const r=ROWS.filter(x=>String(x[ID])===String(RV.deep))[0];
+ if(!r){RV.err='اختار إعلان الأول.';render();return}
+ if(!RV.title.trim()||RV.title.trim().length<4){RV.err='اكتب عنوان الإعلان الأول.';render();return}
+ if(!RV.desc.trim()||RV.desc.trim().length<10){RV.err='اكتب وصف الإعلان الأول.';render();return}
+ RV.busy=true;RV.err='';RV.out=null;render();
+ const fields={title:RV.title.trim(),description:RV.desc.trim(),area:RV.sz.trim(),propertyType:AC[r[CAT]]||r[CAT]||'',location:AL[r[LOC]]||r[LOC]||'',price:r[PR]?fm(r[PR]):'',performance:rvPerf(r)};
  let out=null;
  if(RV.server!==false){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),RV_TIMEOUT);
   try{
-   const r=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:c.signal});
-   const txt=await r.text();let d=null;try{d=txt?JSON.parse(txt):null}catch(e){}
+   const resp=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...fields,images:RV.imgs.map(x=>x.data)}),signal:c.signal});
+   const txt=await resp.text();let d=null;try{d=txt?JSON.parse(txt):null}catch(e){}
    if(d&&d.ok&&d.review){RV.server=true;out={review:d.review,meta:d.meta||{},mode:'server'}}
-   else if(d&&d.ok===false){
-    const code=(d.error||{}).code||'';
+   else if(d&&d.ok===false){const code=(d.error||{}).code||'';
     if(code==='NO_API_KEY'&&RV.key){RV.server=false}
-    else{RV.busy=false;RV.err=((d.error||{}).message||'السيرفر رجّع خطأ.')+(code?' ('+code+')':'');render();return}
-   }else{RV.server=false}
+    else{RV.busy=false;RV.err=((d.error||{}).message||'السيرفر رجّع خطأ.')+(code?' ('+code+')':'');render();return}}
+   else RV.server=false;
   }catch(e){RV.server=false}
   finally{clearTimeout(t)}
  }
  if(!out){
-  if(!RV.key){RV.busy=false;RV.showkey=true;RV.note='مفيش سيرفر ومفيش مفتاح. حط مفتاحك مرة واحدة وأكمل.';render();return}
-  try{out={review:await rvGemini(f),meta:{model:RV_MODEL},mode:'local'}}
-  catch(e){RV.busy=false;RV.err=(e&&e.message)||'حصلت مشكلة. حاول تاني.';render();return}
+  if(!RV.key){RV.busy=false;RV.err='مفيش سيرفر ومفيش مفتاح. حط مفتاحك في تاب الإعدادات أو تحت.';RV.showkey=true;render();return}
+  try{out={review:await rvGemini(fields),meta:{model:RV_MODEL},mode:'local'}}
+  catch(e){RV.busy=false;RV.err=(e&&e.message)||'حصلت مشكلة.';render();return}
  }
- RV.busy=false;RV.out=out;RV.showkey=false;render();
+ RV.busy=false;RV.out=out;render();
  const o=document.getElementById('rvout');if(o&&o.scrollIntoView)o.scrollIntoView({block:'start'})}
 
+/* ---------- ربط ---------- */
 function rvBind(){
  const q=s=>document.querySelector(s);
- const pick=e=>{RV.ad=e.dataset.id;RV.out=null;RV.err='';RV.note='';render()};
- document.querySelectorAll('.rvp').forEach(b=>b.onclick=e=>{if(e)e.stopPropagation();pick(b)});
- document.querySelectorAll('.rvrow').forEach(r=>r.onclick=()=>pick(r));
- if(q('#rvclr'))q('#rvclr').onclick=()=>{RV.ad=null;RV.out=null;RV.err='';render()};
+ document.querySelectorAll('.rvdeep').forEach(b=>b.onclick=()=>{RV.deep=b.dataset.id;RV.out=null;RV.err='';RV.title='';RV.desc='';RV.imgs=[];render()});
+ if(q('#rvclose'))q('#rvclose').onclick=()=>{RV.deep=null;RV.out=null;RV.err='';render()};
+ if(q('#rvretry'))q('#rvretry').onclick=e=>{e.preventDefault();RV.fp='';RV.aiErr='';render()};
  const txt=(id,k)=>{const e=q(id);if(e)e.oninput=()=>{RV[k]=e.value}};
- txt('#rvt','title');txt('#rvd','desc');txt('#rvz','sz');txt('#rvp','pr');
- const sel=(id,k)=>{const e=q(id);if(e)e.onchange=()=>{RV[k]=e.value}};
- sel('#rvl','loc');sel('#rvc','cat');
+ txt('#rvt','title');txt('#rvd','desc');
  document.querySelectorAll('.rvx').forEach(b=>b.onclick=()=>{RV.imgs.splice(+b.dataset.i,1);render()});
  if(q('#rvf'))q('#rvf').onchange=e=>{rvAdd(e.target.files);e.target.value=''};
  if(q('#rvdz')){const z=q('#rvdz');z.ondragover=e=>{e.preventDefault();z.classList.add('on')};z.ondragleave=()=>z.classList.remove('on');z.ondrop=e=>{e.preventDefault();z.classList.remove('on');rvAdd(e.dataTransfer.files)}}
  if(q('#rvs'))q('#rvs').onclick=rvGo;
- if(q('#rvreset'))q('#rvreset').onclick=()=>{RV.title='';RV.desc='';RV.sz='';RV.pr='';RV.imgs=[];RV.out=null;RV.err='';RV.note='';render()};
- if(q('#rvks'))q('#rvks').onclick=()=>{const v=(q('#rvk').value||'').trim();if(v.length<20){RV.err='المفتاح شكله مش كامل.';render();return}
-  RV.key=v;RV.showkey=false;RV.err='';try{localStorage.setItem(RV_LS,v)}catch(e){}render()};
- if(q('#rvkx'))q('#rvkx').onclick=()=>{RV.showkey=false;render()};
- if(q('#rvkchg'))q('#rvkchg').onclick=e=>{e.preventDefault();RV.showkey=true;render()};
  if(q('#rvcpy'))q('#rvcpy').onclick=()=>{const b=q('#rvcpy'),t=rvCopyText(),ok=()=>{b.textContent='✅ اتنسخ'};
   if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>{});else{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();ok()}};
  if(tab==='rv')rvProbe()}

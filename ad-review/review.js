@@ -563,6 +563,154 @@ async function callGemini(apiKey, model, fields, images) {
   return { review: normalizeReview(reviewJson), finishReason, usage: parsed.usageMetadata || null };
 }
 
+
+/* ------------------------------------------------------------------ */
+/* batch mode: one call for every ad in the latest pull                */
+/* ------------------------------------------------------------------ */
+
+const MAX_BATCH_ADS = 30;
+
+function readAds(value) {
+  if (!Array.isArray(value)) return null;
+  const ads = [];
+  for (const raw of value.slice(0, MAX_BATCH_ADS)) {
+    if (!raw || typeof raw !== 'object') continue;
+    const listing_id = cleanText(raw.listing_id ?? raw.id, 40);
+    if (!listing_id) continue;
+    ads.push({
+      listing_id,
+      location: cleanText(raw.location, 80),
+      property_type: cleanText(raw.property_type, 80),
+      status: cleanText(raw.status, 40),
+      price: cleanText(raw.price, 40),
+      listed_on: cleanText(raw.listed_on, 40),
+      impressions: cleanText(raw.impressions, 20),
+      clicks: cleanText(raw.clicks, 20),
+      leads: cleanText(raw.leads, 20),
+      hint: cleanText(raw.hint ?? raw.diagnosis, 80),
+      market: cleanText(raw.market, 80),
+    });
+  }
+  return ads.length ? ads : null;
+}
+
+function buildBatchPrompt(ads) {
+  const lines = ads.map((a) => [
+    `#${a.listing_id}`,
+    [a.property_type, a.location].filter(Boolean).join(' - ') || 'نوع ومنطقة مش معروفين',
+    a.price ? `سعر ${a.price}` : 'سعر مش مكتوب',
+    `ظهور ${a.impressions || 0}`,
+    `كليكات ${a.clicks || 0}`,
+    `ليدز ${a.leads || 0}`,
+    a.status || '',
+    a.listed_on ? `نزل ${a.listed_on}` : '',
+    a.hint ? `تشخيص التطبيق: ${a.hint}` : '',
+    a.market ? `متوسط السوق في نفس المجموعة: ${a.market}` : '',
+  ].filter(Boolean).join(' | ')).join('\n');
+
+  return `انت مساعد تسويق عقاري شغال جوه تطبيق IJK Pulse، وبتكتب للماركتير خطوات عملية ينفذها بنفسه على إعلاناته على Bayut.
+
+تحت قائمة إعلانات بأرقامها الحقيقية من آخر سحبة. لكل إعلان اكتب من 1 لـ 3 خطوات، والخطوة تكون فعل مباشر ينفذه النهاردة.
+
+قواعد لازم تلتزم بيها:
+1. اعتمد على الأرقام المكتوبة هنا بس. انت مش شايف الإعلان نفسه، فممنوع تخترع أي حاجة عنه: مفيش كلام عن الصور ولا عن الوصف ولا عن الدور ولا المقدم ولا أي معلومة مش موجودة في السطر.
+2. كل خطوة تبدأ بفعل وتكون محددة. "غيّر العنوان وابدأ بالمساحة والمنطقة والسعر" مش "حسّن الإعلان".
+3. رتب الخطوات حسب الأثر: اللي بيوقف الليدز الأول.
+4. لو الإعلان شغال كويس، اكتب خطوة واحدة للحفاظ على اللي شغال (يكرر نفس النوع والمنطقة والسعر).
+5. level: high لو الإعلان بياخد ظهور ومش بيجيب ليدز، أو أقل من نص متوسط السوق. medium لو محتاج تحسين. ok لو شغال كويس.
+6. verdict سطر واحد يقول للماركتير حالة الإعلان بكلامه.
+7. الرد JSON بس، من غير أي كلام قبله أو بعده، ومن غير علامات كود.
+
+شكل الرد بالظبط:
+{"items":[{"listing_id":"1001","level":"high","verdict":"سطر واحد","actions":[{"text":"الخطوة","why":"الرقم اللي بنيت عليه"}]}]}
+
+اكتب عن كل إعلان في القائمة، بنفس الـ listing_id بالظبط، وما تزيدش إعلان مش موجود.
+
+قواعد قراءة الأرقام: ظهور عالي وكليكات قليلة = المشكلة في العنوان والصورة الأولى. كليكات كتير وليدز قليلة = السعر والوصف ورقم التواصل. ظهور قليل = التجديد والـ Hot والعنوان. الإعلان اللي نزل من مدة طويلة محتاج تجديد.
+
+الإعلانات:
+${lines}`;
+}
+
+function normalizeBatch(parsed, ads) {
+  const items = Array.isArray(parsed && parsed.items) ? parsed.items : [];
+  const byId = new Map();
+  for (const item of items) {
+    if (!item || typeof item !== 'object') continue;
+    const id = cleanText(item.listing_id ?? item.id, 40);
+    if (!id) continue;
+    const level = ['high', 'medium', 'ok'].includes(String(item.level || '').toLowerCase())
+      ? String(item.level).toLowerCase()
+      : 'medium';
+    const actions = (Array.isArray(item.actions) ? item.actions : [])
+      .map((a) => (typeof a === 'string'
+        ? { text: cleanText(a, 240), why: '' }
+        : { text: cleanText(a && (a.text ?? a.action), 240), why: cleanText(a && (a.why ?? a.reason), 240) }))
+      .filter((a) => a.text)
+      .slice(0, 4);
+    if (!actions.length) continue;
+    byId.set(id, { listing_id: id, level, verdict: cleanText(item.verdict, 200), actions });
+  }
+  const wanted = ads.map((a) => a.listing_id);
+  const out = wanted.map((id) => byId.get(id)).filter(Boolean);
+  if (!out.length) {
+    throw new AppError(502, 'BAD_MODEL_OUTPUT', 'الموديل رجّع رد من غير خطوات مفهومة. حاول تاني.');
+  }
+  return out;
+}
+
+async function callGeminiBatch(apiKey, model, ads) {
+  const prompt = buildBatchPrompt(ads);
+  const url = `${GEMINI_BASE}/models/${encodeURIComponent(model)}:generateContent`;
+  const payload = {
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.4 },
+  };
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+  let resp;
+  let rawText = '';
+  try {
+    resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    rawText = await resp.text();
+  } catch (error) {
+    if (error && error.name === 'AbortError') {
+      throw new AppError(504, 'TIMEOUT', 'المراجعة خدت وقت طويل واتلغت. حاول تاني.');
+    }
+    throw new AppError(502, 'UPSTREAM_ERROR', 'مش قادر أوصل لـ Gemini. حاول تاني بعد شوية.');
+  } finally {
+    clearTimeout(timer);
+  }
+
+  let parsed = null;
+  try { parsed = rawText ? JSON.parse(rawText) : null; } catch { parsed = null; }
+  if (!resp.ok) throw mapUpstream(resp.status, parsed);
+  if (!parsed) throw new AppError(502, 'UPSTREAM_ERROR', 'رد Gemini مش مفهوم. حاول تاني.');
+
+  const candidate = (parsed.candidates || [])[0];
+  if (!candidate) throw new AppError(502, 'UPSTREAM_ERROR', 'Gemini رجّع رد فاضي. حاول تاني.');
+  const text = ((candidate.content && candidate.content.parts) || [])
+    .map((part) => (typeof part.text === 'string' ? part.text : ''))
+    .join('')
+    .trim();
+  if (!text) throw new AppError(502, 'UPSTREAM_ERROR', 'Gemini رجّع رد فاضي. حاول تاني.');
+
+  const json = extractJson(text);
+  if (!json) throw new AppError(502, 'BAD_MODEL_OUTPUT', 'رد الموديل مش JSON صالح. حاول تاني.');
+
+  return {
+    items: normalizeBatch(json, ads),
+    usage: parsed.usageMetadata || null,
+    finishReason: candidate.finishReason || null,
+  };
+}
+
 /* ------------------------------------------------------------------ */
 /* handler                                                             */
 /* ------------------------------------------------------------------ */
@@ -595,6 +743,16 @@ export default async function handler(req, res) {
     const body = await readBody(req);
     if (!body || typeof body !== 'object') {
       throw new AppError(400, 'INVALID_JSON', 'الطلب مش JSON صالح.');
+    }
+
+    const ads = readAds(body.ads);
+    if (ads) {
+      const result = await callGeminiBatch(apiKey, model, ads);
+      ok(res, {
+        items: result.items,
+        meta: { model, ads: ads.length, mode: 'batch', tokens: result.usage ? result.usage.totalTokenCount ?? null : null, ms: Date.now() - startedAt },
+      });
+      return;
     }
 
     const fields = readFields(body);
