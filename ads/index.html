@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مولّد سكريبتات الإعلانات لمشاريع التطوير العقاري</title>
+<meta name="description" content="أداة داخلية لتوليد سكريبتات فيديو وبوستات فيسبوك لمشاريع التطوير العقاري من بيانات المشروع.">
+<meta name="theme-color" content="#123c33">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16211d; --muted:#5d6b66; --line:#dde5e1;
+    --bg:#f4f6f4; --card:#ffffff; --brand:#123c33; --brand-2:#1d5a4c;
+    --accent:#b4762f; --ok:#1d7a4f;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Cairo","Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+    font-size:16px; line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 16px 56px}
+  header.top{background:var(--brand);color:#fff;padding:26px 0 24px;margin-bottom:20px}
+  header.top .wrap{padding-bottom:0}
+  header.top h1{margin:0 0 6px;font-size:1.35rem;font-weight:700;letter-spacing:.2px}
+  header.top p{margin:0;color:#c9d8d2;font-size:.9rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card + .card{margin-top:16px}
+  h2{font-size:1.02rem;margin:0 0 14px;font-weight:700}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  .field label{display:block;font-size:.86rem;font-weight:700;margin-bottom:6px;color:#26332e}
+  .field label .opt{font-weight:400;color:var(--muted);font-size:.78rem}
+  .field input{
+    width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
+    font:inherit;font-size:.95rem;background:#fbfcfb;color:var(--ink);
+  }
+  .field input:focus{outline:none;border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(29,90,76,.12);background:#fff}
+  .field .hint{font-size:.76rem;color:var(--muted);margin-top:4px}
+  .actions-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid transparent;padding:11px 18px;font-weight:700;font-size:.92rem}
+  .btn-primary{background:var(--brand);color:#fff}
+  .btn-primary:hover{background:var(--brand-2)}
+  .btn-ghost{background:#fff;color:var(--brand);border-color:var(--line)}
+  .btn-ghost:hover{border-color:#b9c9c2}
+  .btn-small{padding:7px 12px;font-size:.82rem;border-radius:8px}
+  #output[hidden]{display:none}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+  .out-head h2{margin:0}
+  .out-head .tools{display:flex;gap:8px;flex-wrap:wrap}
+  .block{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .block + .block{margin-top:14px}
+  .block-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:12px 16px;border-bottom:1px solid var(--line);background:#fafbfa}
+  .block-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .block-title h3{margin:0;font-size:.95rem;font-weight:700}
+  .tag{font-size:.72rem;font-weight:700;color:var(--brand-2);background:#e8f0ec;border:1px solid #d3e3db;
+    padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .block pre{margin:0;padding:16px;white-space:pre-wrap;word-wrap:break-word;
+    font-family:inherit;font-size:.95rem;line-height:1.95;color:#1c2823}
+  .copy{background:#fff;border:1px solid var(--line);color:var(--brand);font-size:.8rem;padding:6px 12px;border-radius:8px}
+  .copy:hover{border-color:#b9c9c2}
+  .copy.done{color:var(--ok);border-color:#bfe0cd;background:#f2fbf6}
+  .toast{position:fixed;inset-inline:0;bottom:18px;display:flex;justify-content:center;pointer-events:none;opacity:0;transition:opacity .2s}
+  .toast.show{opacity:1}
+  .toast span{background:#16211d;color:#fff;padding:9px 16px;border-radius:999px;font-size:.85rem}
+  footer{text-align:center;color:var(--muted);font-size:.78rem;padding:22px 16px 0}
+  .note{font-size:.78rem;color:var(--muted);margin-top:14px}
+  @media (min-width:700px){
+    .grid{grid-template-columns:1fr 1fr}
+    .field.full{grid-column:1 / -1}
+    header.top h1{font-size:1.6rem}
+    .card{padding:22px}
+  }
+  @media print{
+    header.top,.card.form-card,.copy,.out-head .tools,footer,.toast{display:none!important}
+    body{background:#fff}
+    .block{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>مولّد سكريبتات الإعلانات</h1>
+    <p>اكتب بيانات المشروع، وخد سكريبتات فيديو وبوستات فيسبوك جاهزة للنشر.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+    <section class="card form-card">
+      <h2>بيانات المشروع</h2>
+      <form id="gen-form" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="f-name">اسم المشروع</label>
+            <input id="f-name" name="name" type="text" autocomplete="off" placeholder="مثال: ذا فيو باي ووتر واي">
+          </div>
+          <div class="field">
+            <label for="f-location">المنطقة / الموقع</label>
+            <input id="f-location" name="location" type="text" autocomplete="off" placeholder="مثال: لوتس، القاهرة الجديدة">
+          </div>
+          <div class="field">
+            <label for="f-units">أنواع الوحدات</label>
+            <input id="f-units" name="units" type="text" autocomplete="off" placeholder="مثال: من غرفة لـ 4 غرف">
+          </div>
+          <div class="field">
+            <label for="f-price">السعر يبدأ من</label>
+            <input id="f-price" name="price" type="text" autocomplete="off" placeholder="مثال: 21 مليون جنيه">
+          </div>
+          <div class="field">
+            <label for="f-delivery">موعد التسليم</label>
+            <input id="f-delivery" name="delivery" type="text" autocomplete="off" placeholder="مثال: 2029">
+          </div>
+          <div class="field">
+            <label for="f-target">العميل المستهدف <span class="opt">(اختياري)</span></label>
+            <input id="f-target" name="target" type="text" autocomplete="off" placeholder="مثال: الأسر الشابة، أو المستثمر">
+            <div class="hint">لو سبتها فاضية، الجملة بتتشال من النص.</div>
+          </div>
+        </div>
+        <div class="actions-row">
+          <button type="submit" class="btn-primary">توليد النصوص</button>
+          <button type="button" class="btn-ghost" id="btn-reset">تفريغ الحقول</button>
+        </div>
+        <p class="note">الأداة بتستخدم اللي كتبته بس. مفيش أسعار أو تفاصيل من عندها، ومفيش جمل عن الخصومات أو الوحدات المتبقية.</p>
+      </form>
+    </section>
+
+    <section id="output" hidden>
+      <div class="out-head">
+        <h2>النصوص الجاهزة</h2>
+        <div class="tools">
+          <button type="button" class="btn-ghost btn-small" id="btn-copy-all">نسخ الكل</button>
+          <button type="button" class="btn-ghost btn-small" id="btn-download">تحميل الكل كملف</button>
+        </div>
+      </div>
+      <div id="blocks"></div>
+    </section>
+  </main>
+
+  <footer>أداة داخلية لفريق البيع. النصوص مقترحة، راجعها قبل النشر.</footer>
+</div>
+
+<div class="toast" id="toast" aria-live="polite"><span id="toast-text"></span></div>
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var clean = function (s) { return (s || "").replace(/\s+/g, " ").trim(); };
+  var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
+  var timeline = function (total, beats) {
+    var live = beats.filter(function (b) { return b.text; });
+    if (!live.length) return "";
+    var sum = live.reduce(function (a, b) { return a + b.w; }, 0);
+    var t = 0;
+    return live.map(function (b, i) {
+      var dur = (i === live.length - 1) ? (total - t) : Math.max(2, Math.round((b.w / sum) * total));
+      var line = "\u2066(" + t + "–" + (t + dur) + " ث)\u2069 " + b.text;
+      t += dur;
+      return line;
+    }).join("\n");
+  };
+  var pack = function (lines) { return lines.filter(function (l) { return l !== ""; }).join("\n"); };
+
+  function readForm() {
+    return {
+      name: clean($("f-name").value),
+      location: clean($("f-location").value),
+      units: clean($("f-units").value),
+      price: clean($("f-price").value),
+      delivery: clean($("f-delivery").value),
+      target: clean($("f-target").value)
+    };
+  }
+
+  function place(d) { return d.location ? " في " + d.location : ""; }
+
+  // "لـ" + a word that starts with "ال" collapses to "لل..."
+  function li(w) { return /^ال/.test(w) ? "لل" + w.slice(2) : "لـ " + w; }
+
+  // the form may already say "من غرفة لـ 4 غرف", so never add a second "من"
+  function unitLine(d, noun) {
+    if (!d.units) return "";
+    var u = /^من\s/.test(d.units) ? d.units : "من " + d.units;
+    return noun + " " + u;
+  }
+
+  function hooksLocation(d) {
+    if (!d.location) return ["لو بتدوّر على مشروع سكني جديد، خد عندك " + d.name + "."];
+    return [
+      "لو بتدوّر على سكن في " + d.location + "، خد عندك المشروع ده.",
+      d.location + " بقت فيها اختيارات كتير. خلينا نتكلم في واحد منهم.",
+      "بتفكر تسكن في " + d.location + "؟ اسمع الكلمتين دول."
+    ];
+  }
+
+  function hooksPrice(d) {
+    if (!d.price) return ["خلينا نتكلم في التفاصيل، مش في الكلام العام: " + d.name + "."];
+    return [
+      "الرقم اللي جاي ده أهم حاجة في الفيديو: " + d.name + " يبدأ من " + d.price + ".",
+      d.name + " يبدأ من " + d.price + "، وده مش آخر الكلام.",
+      "قبل ما تبص على حاجة تانية، شوف " + d.name + " بيبدأ من قد إيه."
+    ];
+  }
+
+  function hooksQuestion(d) {
+    if (d.location) {
+      return [
+        "إيه أهم حاجة بتدوّر عليها في البيت الجديد؟ المكان، السعر، ولا وقت التسليم؟",
+        "لو قدامك اختيارين في " + d.location + "، هتختار على أساس إيه؟",
+        "بتسأل نفسك: هو " + d.location + " أنسب مكان ليك؟ خلينا نشوف."
+      ];
+    }
+    return [
+      "إيه أهم حاجة بتدوّر عليها في البيت الجديد؟ المكان، السعر، ولا وقت التسليم؟",
+      "لو قدامك اختيارين، هتختار على أساس إيه؟",
+      "بتسأل نفسك: هو المشروع ده مناسب ليك؟ خلينا نشوف."
+    ];
+  }
+
+  var ctas = [
+    "لو حابب تعرف التفاصيل، ابعتلنا رسالة على الصفحة.",
+    "التفاصيل كاملة في الرسائل، ابعتلنا ونجاوبك.",
+    "ابعتلنا كلمة تفاصيل على الرسائل، ونبعتلك كل حاجة."
+  ];
+
+  function script15(d) {
+    var beats = [
+      { w: 4, text: pick(hooksLocation(d)) },
+      { w: 6, text: d.location ? d.name + " في " + d.location + (d.units ? "، " + unitLine(d, "بوحدات") : "") + "." : "" },
+      { w: 3, text: d.price ? "الأسعار تبدأ من " + d.price + "." : "" },
+      { w: 2, text: d.delivery ? "التسليم " + d.delivery + "." : "" },
+      { w: 3, text: pick(ctas) }
+    ];
+    return "المدة: 15 ثانية · نوع الهوك: المكان\n\n" +
+      "المشهد: لقطة واسعة للمنطقة، بعدها لقطة ثابتة على مدخل المشروع، وموسيقى هادية.\n\n" +
+      timeline(15, beats);
+  }
+
+  function script20(d) {
+    var beats = [
+      { w: 6, text: pick(hooksPrice(d)) },
+      { w: 4, text: d.location ? "المشروع في " + d.location + "." : "" },
+      { w: 4, text: d.units ? unitLine(d, "وحدات") + "." : "" },
+      { w: 4, text: d.delivery ? "التسليم " + d.delivery + "، والمواعيد بتتأكد مع فريق البيع." : "" },
+      { w: 3, text: d.target ? "مناسب " + li(d.target) + "." : "" },
+      { w: 4, text: pick(ctas) }
+    ];
+    return "المدة: 20 ثانية · نوع الهوك: السعر\n\n" +
+      "المشهد: كلوز أب على واجهة المشروع، بعدها لقطات للوحدات من الداخل.\n\n" +
+      timeline(20, beats);
+  }
+
+  function script30(d) {
+    var beats = [
+      { w: 5, text: pick(hooksQuestion(d)) },
+      { w: 5, text: d.name + place(d) + "." },
+      { w: 4, text: d.units ? unitLine(d, "الوحدات") + "." : "" },
+      { w: 4, text: d.price ? "السعر يبدأ من " + d.price + "." : "" },
+      { w: 4, text: d.delivery ? "التسليم " + d.delivery + "." : "" },
+      { w: 5, text: d.target ? "ولو بتدوّر على حاجة تناسب " + d.target + "، خد المشروع ده في اعتبارك." : "" },
+      { w: 3, text: pick(ctas) }
+    ];
+    return "المدة: 30 ثانية · نوع الهوك: سؤال\n\n" +
+      "المشهد: يبدأ بسؤال على الشاشة، بعدها لقطات للمنطقة والمشروع، وينتهي بشعار المشروع.\n\n" +
+      timeline(30, beats);
+  }
+
+  function postDirect(d) {
+    var rows = [];
+    if (d.location) rows.push("• المكان: " + d.location);
+    if (d.units) rows.push("• الوحدات المتاحة: " + d.units);
+    if (d.price) rows.push("• السعر يبدأ من: " + d.price);
+    if (d.delivery) rows.push("• التسليم: " + d.delivery);
+    if (d.target) rows.push("• مناسب لـ: " + d.target);
+    var cta = "لو محتاج تعرف أكتر أو تشوف الوحدات، ابعتلنا رسالة على الصفحة وهنرد عليك.";
+    if (!rows.length) {
+      return pack([d.name + place(d) + ".", "", cta]);
+    }
+    return pack([
+      "تفاصيل " + d.name + ":",
+      "",
+      rows.join("\n"),
+      "",
+      cta
+    ]);
+  }
+
+  function postEmotional(d) {
+    var lines = [
+      "فيه إحساس مش بيتشرى بالفلوس: إنك ترجع البيت وانت مرتاح.",
+      "",
+      d.name + place(d) + "." + (d.units ? " " + unitLine(d, "وحدات") + "." : ""),
+      d.delivery ? "التسليم " + d.delivery + "، يعني فيه وقت ترتب فيه كل حاجة على مهلك." : "",
+      "",
+      "مش بنقول إن ده أحسن مشروع في مصر. بنقول: تعالى شوف، وقرر انت.",
+      "",
+      "ابعتلنا رسالة، ونكمل الكلام."
+    ];
+    return pack(lines);
+  }
+
+  function buildBlocks(d) {
+    return [
+      { title: "سكريبت فيديو · 15 ثانية", tag: "هوك: المكان", text: script15(d) },
+      { title: "سكريبت فيديو · 20 ثانية", tag: "هوك: السعر", text: script20(d) },
+      { title: "سكريبت فيديو · 30 ثانية", tag: "هوك: سؤال", text: script30(d) },
+      { title: "بوست فيسبوك · تفاصيل مباشرة", tag: "مباشر", text: postDirect(d) },
+      { title: "بوست فيسبوك · إحساسي", tag: "وجداني", text: postEmotional(d) }
+    ];
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $("toast"), t = $("toast-text");
+    t.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function doCopy(text, btn, label) {
+    var done = function (ok) {
+      if (!ok) { toast("النسخ مش متاح في المتصفح ده، حدّد النص وانسخه يدوي."); return; }
+      btn.textContent = "تم النسخ";
+      btn.classList.add("done");
+      setTimeout(function () { btn.textContent = label; btn.classList.remove("done"); }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); })
+        .catch(function () { done(legacyCopy(text)); });
+    } else {
+      done(legacyCopy(text));
+    }
+  }
+
+  var current = [];
+
+  function render(blocks) {
+    current = blocks;
+    var host = $("blocks");
+    host.innerHTML = "";
+    blocks.forEach(function (b, i) {
+      var wrap = document.createElement("article");
+      wrap.className = "block";
+
+      var head = document.createElement("div");
+      head.className = "block-head";
+
+      var title = document.createElement("div");
+      title.className = "block-title";
+      var h3 = document.createElement("h3");
+      h3.textContent = b.title;
+      var tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = b.tag;
+      title.appendChild(h3);
+      title.appendChild(tag);
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "copy";
+      btn.textContent = "نسخ";
+      btn.setAttribute("data-index", String(i));
+      btn.addEventListener("click", function () { doCopy(b.text, btn, "نسخ"); });
+
+      head.appendChild(title);
+      head.appendChild(btn);
+
+      var pre = document.createElement("pre");
+      pre.textContent = b.text;
+
+      wrap.appendChild(head);
+      wrap.appendChild(pre);
+      host.appendChild(wrap);
+    });
+  }
+
+  function allText() {
+    return current.map(function (b) { return "[" + b.title + "]\n" + b.text; }).join("\n\n\n");
+  }
+
+  function safeName(s) {
+    return (s || "مشروع").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+  }
+
+  function download() {
+    var blob = new Blob([allText()], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = safeName(readForm().name) + " - سكريبتات.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  var FIELDS = ["f-name", "f-location", "f-units", "f-price", "f-delivery", "f-target"];
+  var STORE_KEY = "adscript.form.v1";
+
+  function saveForm() {
+    try {
+      var d = {};
+      FIELDS.forEach(function (id) { d[id] = $(id).value; });
+      localStorage.setItem(STORE_KEY, JSON.stringify(d));
+    } catch (e) { /* storage may be blocked */ }
+  }
+
+  function loadForm() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      FIELDS.forEach(function (id) { if (typeof d[id] === "string") $(id).value = d[id]; });
+    } catch (e) { /* ignore */ }
+  }
+
+  $("gen-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var d = readForm();
+    if (!d.name) {
+      $("f-name").focus();
+      toast("اكتب اسم المشروع الأول.");
+      return;
+    }
+    saveForm();
+    render(buildBlocks(d));
+    var out = $("output");
+    out.hidden = false;
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  $("btn-reset").addEventListener("click", function () {
+    FIELDS.forEach(function (id) { $(id).value = ""; });
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+    $("output").hidden = true;
+    current = [];
+    $("blocks").innerHTML = "";
+    $("f-name").focus();
+  });
+
+  $("btn-copy-all").addEventListener("click", function () {
+    if (!current.length) return;
+    doCopy(allText(), $("btn-copy-all"), "نسخ الكل");
+  });
+
+  $("btn-download").addEventListener("click", function () {
+    if (!current.length) return;
+    download();
+    toast("الملف بيتنزل دلوقتي.");
+  });
+
+  // register the manifest only over http(s); file:// blocks it with a CORS error
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    var link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = "manifest.json";
+    document.head.appendChild(link);
+  }
+
+  loadForm();
+})();
+</script>
+</body>
+</html>
