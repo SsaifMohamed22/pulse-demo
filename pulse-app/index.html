@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IJK Pulse</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#4f46e5"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IJK Pulse"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--tx:#1f2a44;--mu:#6b7690;--bd:#e6eaf3;--nv:#4f46e5;--gr:#15803d;--gb:#dcfce7;--rd:#b91c1c;--rb:#fee2e2;--am:#b45309;--ab:#fef3c7;--bl:#6366f1}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.7;padding-bottom:env(safe-area-inset-bottom,0px)}
+.w{max-width:960px;margin:0 auto;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 4px}header h1{margin:0;font-size:22px;display:flex;align-items:center;gap:9px;color:var(--tx)}header small{color:var(--mu)}
+.lg{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#6366f1,#06b6d4);display:inline-block;position:relative}.lg:after{content:"";position:absolute;inset:11px 6px;border-top:3px solid #fff;border-radius:2px;transform:skewY(-18deg)}
+.tabs{display:flex;gap:6px;margin:10px 0;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}.tabs button{border:0;background:#e9edf7;color:var(--tx);padding:10px 16px;border-radius:99px;font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}.tabs button.on{background:var(--nv);color:#fff;box-shadow:0 4px 12px #4f46e555}
+.c{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #1f2a4410}h2{margin:0 0 10px;font-size:18px;color:var(--tx)}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}.k div{background:var(--card);border-radius:16px;padding:14px 8px;text-align:center;box-shadow:0 2px 10px #1f2a4410}.k b{display:block;font-size:26px;color:var(--nv)}.k span{color:var(--mu);font-size:13.5px}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th{background:#eef0fb;color:var(--tx);padding:9px;white-space:nowrap;font-weight:700}td{padding:8px;border-bottom:1px solid var(--bd);text-align:center;white-space:nowrap}td:first-child{text-align:right;font-weight:700;position:sticky;right:0;background:var(--card)}
+.g{background:var(--gb);color:var(--gr);font-weight:700}.r{background:var(--rb);color:var(--rd);font-weight:700}.a{background:var(--ab);color:var(--am);font-weight:700}.p{display:inline-block;padding:2px 12px;border-radius:99px;font-size:13px;margin:2px}
+input,select,textarea{font:inherit;padding:10px 12px;border:1.5px solid var(--bd);border-radius:12px;background:#fff;color:var(--tx);max-width:100%}input:focus,select:focus,textarea:focus{outline:2px solid #6366f155;border-color:var(--bl)}
+.btn{background:var(--nv);color:#fff;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}.btn:disabled{opacity:.5}.btn.ghost{background:#e9edf7;color:var(--tx);font-weight:500;padding:8px 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px}.row label{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--mu)}
+.n{background:var(--ab);color:var(--am);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:10px}.e{color:var(--mu);text-align:center;padding:24px}
+.login{max-width:400px;margin:10vh auto}.login input{width:100%;margin-bottom:10px}
+.bub{max-width:92%;padding:11px 15px;border-radius:18px;margin:8px 0;line-height:1.9}.me{background:var(--nv);color:#fff;margin-inline-start:auto;white-space:pre-wrap}.ai{background:#f1f3fb}.bub ul{padding-inline-start:20px;margin:4px 0}
+#log{min-height:180px;max-height:50vh;overflow-y:auto}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chips button{border:1.5px solid var(--bd);background:#fff;color:var(--tx);border-radius:14px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.chips button:hover{border-color:var(--bl);background:#eef0fb}.send{display:flex;gap:8px}.send textarea{flex:1;min-height:48px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px}
+.tcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px;margin-bottom:14px}.tc{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 2px 10px #1f2a4410}.th{display:flex;justify-content:space-between;align-items:center;font-size:18px}.tn{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;margin:12px 0}.tn b{display:block;font-size:20px}.tn span{font-size:12px;color:var(--mu)}.bar{height:8px;background:#e9edf7;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#6366f1,#06b6d4)}.tc small{color:var(--mu)}
+details summary{cursor:pointer;font-weight:700;color:var(--nv)}.al{border-inline-start:5px solid #f59e0b}
+.fb select,.fb input{padding:8px 10px}.fb{padding:12px}.dc{border-inline-start:6px solid #6366f1}.dc.g{border-color:#16a34a}.dc.r{border-color:#dc2626}.dc.a{border-color:#f59e0b}.dc.g,.dc.r,.dc.a{background:var(--card);color:var(--tx);font-weight:400}.dc p{margin:6px 0}.drop{display:block;border:2px dashed #b9bfe8;border-radius:16px;padding:30px;text-align:center;color:var(--mu);cursor:pointer;background:#f8f9ff}.drop:hover,.drop.on{border-color:var(--bl);background:#eef0fb;color:var(--nv)}.tn{grid-template-columns:repeat(3,1fr)}.dc b{font-size:16px}.dc details{margin-top:4px}.tc small{display:block;margin-top:8px}.b{background:#e0e7ff;color:#3730a3;font-weight:700}.p.kw{background:#eef0fb;cursor:pointer}.p.kw.g{background:var(--gb);color:var(--gr)}.p.kw:hover{outline:2px solid #6366f155}.kw0{background:#eef0fb}html{-webkit-text-size-adjust:100%}body{-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}button,.drop,summary,select{touch-action:manipulation}
+@media(max-width:640px){
+.w{padding:10px 10px calc(16px + env(safe-area-inset-bottom,0px))}
+header{padding-top:calc(6px + env(safe-area-inset-top,0px))}header h1{font-size:20px}.lg{width:30px;height:30px}
+.tabs{scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:6px 0}.tabs::-webkit-scrollbar{display:none}.tabs button{padding:11px 15px}
+.k{grid-template-columns:repeat(3,1fr);gap:8px}.k div{padding:10px 4px;border-radius:14px}.k b{font-size:22px}.k span{font-size:12px;line-height:1.35;display:block}
+.c,.tc{padding:14px;border-radius:16px}
+table{font-size:13px}th,td{padding:7px 6px}
+.btn,.btn.ghost,.chips button{min-height:44px}.chips button{padding:10px 14px}
+.row{align-items:stretch}.row label{flex:1 1 140px}.row label input,.row label select{width:100%!important}
+.drop{padding:22px 14px}.login{margin:4vh auto}
+#log{max-height:45vh;max-height:45dvh}.bub{max-width:96%}
+.tn b{font-size:19px}.th{font-size:17px}
+}
+.k.k4{grid-template-columns:repeat(4,1fr)}.k>div.kc{cursor:pointer}.k>div.kc.on{outline:2px solid #4f46e5}@media(max-width:640px){.k.k4{grid-template-columns:repeat(2,1fr)}}
+.k.k6{grid-template-columns:repeat(3,1fr)}@media(max-width:640px){.k.k6{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const CFG={url:'https://yibdohwlqhanrmydyjqi.supabase.co',key:'sb_publishable_friJO6op2qEQ6V7Tvaes7Q_JCXK1pMF'};
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{if(typeof v==='number')return v;if(v==null)return 0;const x=parseFloat(String(v).replace(/,/g,''));return isNaN(x)?0:x};
+const fm=x=>Math.round(x).toLocaleString('en-US'),pct=x=>(x*100).toFixed(0)+'%',m1=x=>(x/1e6).toFixed(2)+'M';
+const AL={'Nasr City':'مدينة نصر','New Cairo':'التجمع','Obour City':'العبور','Shorouk City':'الشروق','New Capital City':'العاصمة','Sheikh Zayed':'الشيخ زايد','Badr City':'بدر','Zahraa Al Maadi':'زهراء المعادي','Ain Sukhna':'العين السخنة','Mostakbal City':'المستقبل','Sheraton':'شيراتون','Heliopolis':'مصر الجديدة','Maadi':'المعادي','Katameya':'القطامية','6th of October':'6 أكتوبر'};
+const AC={Retail:'محلات',Apartment:'شقق',Office:'مكاتب',Clinic:'عيادات',Pharmacy:'صيدليات',Villa:'فيلات',Duplex:'دوبلكس',Townhouse:'تاون هاوس'};
+const ID=0,OW=1,CAT=2,LOC=3,PR=4,ST=5,LD=6,IM=7,CK=8,LS=9,IMG=10,CR=11,HT=12,PB=13;
+let sb=null,ME=null,PULLS=[],HISTR=[],ROWS=[],PREVROWS=null,tab='me',who='',CH=[],BUSY=false,flt='';
+const CL=['ممتاز','كويس','جاب Lead','Clicks بدون Lead','بدون Click','ظهور ضعيف','عادي'],LT_E=10,LT_G=5,cls=r=>r[LS]>=LT_E?'ممتاز':r[LS]>=LT_G?'كويس':r[LS]>=1?'جاب Lead':r[CK]>=10?'Clicks بدون Lead':r[CK]===0?'بدون Click':r[IM]<100?'ظهور ضعيف':'عادي';
+const tg=c=>c==='ممتاز'?'g':c==='كويس'?'b':c==='جاب Lead'?'':c==='عادي'?'':c==='ظهور ضعيف'?'a':'r';
+function agg(rows){const a={n:rows.length,ls:0,im:0,ck:0,w:0,z:0,cr:0};rows.forEach(r=>{a.ls+=r[LS];a.im+=r[IM];a.ck+=r[CK];a.w+=r[LS]>0?1:0;a.z+=r[CK]===0?1:0;a.cr+=r[CR]});a.l=a.n?a.ls/a.n:0;return a}
+function seg(rows,kf,lb){const m={};rows.forEach(r=>{const k=kf(r);(m[k]=m[k]||[]).push(r)});return Object.keys(m).map(k=>({k:lb(k),a:agg(m[k])})).filter(x=>x.a.n>=2).sort((a,b)=>b.a.ls-a.a.ls)}
+function md(s){const L=esc(s).split('\n'),b=t=>t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');let o='',ul=false;
+ for(const l of L){const m=l.match(/^\s*(?:[*\-•]|\d+[.)])\s+(.*)$/);if(m){if(!ul){o+='<ul style="margin:4px 0;padding-inline-start:20px">';ul=true}o+='<li>'+b(m[1])+'</li>'}
+  else{if(ul){o+='</ul>';ul=false}if(l.trim()==='')o+='<div style="height:6px"></div>';else{const h=l.match(/^#{1,4}\s+(.*)$/);o+=h?'<div><b>'+b(h[1])+'</b></div>':'<div>'+b(l)+'</div>'}}}return o+(ul?'</ul>':'')}
+const toRow=r=>[r.listing_id,r.owner_name,r.category||'',r.location||'',num(r.price),r.status||'',r.listed_on||'',r.impressions||0,r.clicks||0,r.leads||0,r.images||0,num(r.credits),num(r.hot_credits),r.pub7||0];
+async function pageAll(make){let out=[],from=0;for(;;){const {data,error}=await make().range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
+async function loadData(){const {data:p,error}=await sb.from('pulls').select('id,pulled_on').order('pulled_on',{ascending:false}).limit(10);if(error)throw error;PULLS=p||[];
+ if(!PULLS.length){ROWS=[];HISTR=[];return}
+ const cols='pull_id,owner_name,leads,clicks,impressions',ids=PULLS.map(x=>x.id);
+ PREVROWS=null;const rows=await pageAll(()=>sb.from('listing_stats').select('*').eq('pull_id',PULLS[0].id).order('listing_id'));ROWS=rows.map(toRow);
+ HISTR=await pageAll(()=>sb.from('listing_stats').select(cols).in('pull_id',ids).order('pull_id').order('listing_id'))}
+function owners(){return [...new Set(ROWS.map(r=>r[OW]))].sort()}
+function mine(){return (ME.role==='manager'?(who?ROWS.filter(r=>r[OW]===who):ROWS):ROWS.filter(r=>r[OW]===ME.owner_name)).filter(ff)}
+function head(){const nm=ME.role==='manager'?'أهلاً يا مدير 👋':'أهلاً '+ME.owner_name+' 👋';const isM=ME.role==='manager',T=(isM?[['tm','👥 الفريق']]:[['hm','🏠 الرئيسية']]).concat([['dc','🧭 '+(isM?'القرارات':'اعمل إيه')],['kw','🔎 الكلمات'],['rv','🩺 مراجعة إعلان'],...(SHOW_WRITER?[['wr','✍️ اكتب إعلان']]:[]),['ch','💬 المساعد'],['dt','📋 تفاصيل']]);if(isM)T.push(['pv','🔒 ليدز خاصة']);if(isM)T.push(['up','⬆️ رفع الشيتات']);T.push(['st','⚙️ إعدادات']);return '<header><div><h1><i class="lg"></i>IJK Pulse</h1><small>'+esc(nm)+(PULLS[0]?' | آخر تحديث '+esc(PULLS[0].pulled_on):'')+'</small></div></header><div class="tabs">'+T.map(t=>'<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>'+
+ fbar()}
+function vMe(){const rs=mine(),a=agg(rs);if(!rs.length)return '<div class="c"><div class="e">مفيش بيانات لسه.</div></div>';
+ let h='<div class="k"><div><b>'+a.n+'</b><span>إعلان</span></div><div><b>'+a.ls+'</b><span>Leads</span></div><div><b>'+a.l.toFixed(2)+'</b><span>Leads للإعلان</span></div><div><b>'+pct(a.w/a.n)+'</b><span>جابت Leads</span></div><div><b>'+pct(a.z/a.n)+'</b><span>بدون Click</span></div></div>';
+ const cnt={};rs.forEach(r=>{const c=cls(r);cnt[c]=(cnt[c]||0)+1});
+ h+='<div class="c"><h2>إعلاناتي</h2>'+CL.map(c=>'<span class="p '+tg(c)+'">'+c+': '+(cnt[c]||0)+'</span>').join('')+'</div>';
+ const lst=(t,arr,nt)=>'<div class="c"><h2>'+t+'</h2>'+(arr.length?'<div class="t"><table><tr><th>الإعلان</th><th>النوع</th><th>المنطقة</th><th>السعر</th><th>الحالة</th><th>ظهور</th><th>Clicks</th><th>Leads</th></tr>'+arr.map(r=>'<tr><td>'+r[ID]+'</td><td>'+esc(AC[r[CAT]]||r[CAT])+'</td><td>'+esc(AL[r[LOC]]||r[LOC])+'</td><td>'+m1(r[PR])+'</td><td>'+esc(r[ST])+'</td><td>'+fm(r[IM])+'</td><td>'+r[CK]+'</td><td>'+r[LS]+'</td></tr>').join('')+'</table></div>':'<div class="e">مفيش</div>')+'<p style="color:var(--mu);font-size:12.5px;margin:6px 0 0">'+nt+'</p></div>';
+ h+='<div class="two">'+lst('اللي نجح (أعلى 8)',rs.filter(r=>r[LS]>0).sort((x,y)=>y[LS]-x[LS]).slice(0,8),'كرر نفس النوع والمنطقة والسعر.')+lst('Clicks كتير بدون Lead',rs.filter(r=>r[CK]>=10&&r[LS]===0).sort((x,y)=>y[CK]-x[CK]).slice(0,8),'الناس بتدخل ومابتتصلش: راجع السعر والوصف ورقم التواصل.')+'</div>';
+ h+=lst('ظاهر وبدون Click (أعلى 8 ظهور)',rs.filter(r=>r[CK]===0).sort((x,y)=>y[IM]-x[IM]).slice(0,8),'غالباً العنوان أو الصورة الأولى أو السعر.');
+ const sg=seg(rs,r=>r[LOC]+'|'+r[ST],k=>{const p=k.split('|');return (AL[p[0]]||p[0])+' - '+(p[1]||'؟')});
+ h+='<div class="c"><h2>حسب المنطقة والحالة</h2><div class="t"><table><tr><th>الفئة</th><th>إعلانات</th><th>Leads</th><th>Leads للإعلان</th></tr>'+sg.map(s=>'<tr><td>'+esc(s.k)+'</td><td>'+s.a.n+'</td><td>'+s.a.ls+'</td><td>'+s.a.l.toFixed(2)+'</td></tr>').join('')+'</table></div></div>';return h}
+function vLs(){const rs=mine().slice().sort(SORT[srt]);const f=rs.filter(r=>!flt||cls(r)===flt);
+ return '<div class="c"><div class="row"><label>فلتر<select id="flt"><option value="">الكل</option>'+CL.map(c=>'<option'+(c===flt?' selected':'')+'>'+c+'</option>').join('')+'</select></label><label>ترتيب<select id="srt">'+[['ls','الأكتر Leads'],['ck','الأكتر Clicks'],['im','الأكتر ظهور'],['pr','الأغلى'],['nw','الأحدث']].map(o=>'<option value="'+o[0]+'"'+(srt===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label><button class="btn ghost" id="xl">⬇️ تصدير Excel</button><span style="color:var(--mu)">'+f.length+' إعلان</span></div><div class="t"><table><tr><th>الإعلان</th>'+(ME.role==='manager'?'<th>الماركتير</th>':'')+'<th>النوع</th><th>المنطقة</th><th>السعر</th><th>الحالة</th><th>ظهور</th><th>Clicks</th><th>Leads</th><th>التشخيص</th></tr>'+f.slice(0,300).map(r=>'<tr><td>'+r[ID]+'</td>'+(ME.role==='manager'?'<td>'+esc(r[OW])+'</td>':'')+'<td>'+esc(AC[r[CAT]]||r[CAT])+'</td><td>'+esc(AL[r[LOC]]||r[LOC])+'</td><td>'+m1(r[PR])+'</td><td>'+esc(r[ST])+'</td><td>'+fm(r[IM])+'</td><td>'+r[CK]+'</td><td>'+r[LS]+'</td><td class="'+tg(cls(r))+'">'+cls(r)+'</td></tr>').join('')+'</table></div></div>'}
+function histSeries(){const own=ME.role==='manager'?who:ME.owner_name;return PULLS.slice().reverse().map(p=>{const rs=HISTR.filter(r=>r.pull_id===p.id&&(!own||r.owner_name===own));const n=rs.length,ls=rs.reduce((s,r)=>s+r.leads,0),w=rs.filter(r=>r.leads>0).length,z=rs.filter(r=>r.clicks===0).length;return {d:p.pulled_on,n,ls,w,z}})}
+
+/* ===== رسم التطور + حكم لكل ماركتير ===== */
+let trm='l';
+const TCOL=['#4f46e5','#059669','#d97706','#db2777','#0891b2','#7c3aed'];
+const TRM={l:['Leads للإعلان',s=>s.n?s.ls/s.n:null,v=>v.toFixed(2),1,.05],w:['إعلانات جابت Leads (%)',s=>s.n?s.w/s.n*100:null,v=>Math.round(v)+'%',1,3],z:['إعلانات بدون Click (%)',s=>s.n?s.z/s.n*100:null,v=>Math.round(v)+'%',0,3]};
+function trSeries(){const pl=PULLS.slice().reverse(),isM=ME.role==='manager',own=isM?[...new Set(HISTR.map(r=>r.owner_name))].filter(o=>o&&o!=='-').sort():[ME.owner_name];
+ const a1=rows=>({n:rows.length,ls:rows.reduce((q,r)=>q+r.leads,0),w:rows.filter(r=>r.leads>0).length,z:rows.filter(r=>r.clicks===0).length}),
+ mk=(name,color,dash,o)=>({name,color,dash,pts:pl.map(p=>a1(HISTR.filter(r=>r.pull_id===p.id&&(!o||r.owner_name===o))))}),L=[];
+ if(isM)L.push(mk('الفريق','#94a3b8',true,''));own.forEach((o,i)=>L.push(mk(o,TCOL[i%TCOL.length],false,o)));
+ return {dates:pl.map(p=>p.pulled_on),lines:L}}
+function trVerdict(L){const m=TRM[trm],pts=L.pts.map(x=>x.n>=10?m[1](x):null),k=pts.length-1,last=pts[k],prev=pts.slice(Math.max(0,k-4),k).filter(v=>v!=null);
+ if(last==null||prev.length<2)return {t:'بيانات قليلة',c:'',last,av:null};
+ const av=prev.reduce((a,b)=>a+b,0)/prev.length,d=last-av;
+ if(Math.abs(d)<m[4])return {t:'ثابت ➖',c:'a',last,av};
+ const good=m[3]?d>0:d<0;return {t:good?'بتتحسن 📈':'بتنزل 📉',c:good?'g':'r',last,av}}
+function trChart(){const D=trSeries();if(D.dates.length<2||!D.lines.length)return '';const m=TRM[trm],ok=x=>x.n>=10;
+ const all=D.lines.map(l=>l.pts.filter(ok).map(x=>m[1](x))).flat(),mx=Math.max(0.0001,...all)*1.1;
+ const PILL={g:['#dcfce7','#166534'],r:['#fee2e2','#991b1b'],a:['#fef9c3','#854d0e'],'':['#eef1f8','#6b7690']};
+ const spark=l=>{const pts=l.pts.map((x,i)=>({i,v:ok(x)?m[1](x):null})).filter(q=>q.v!=null);if(pts.length<2)return '';const n=l.pts.length,W=120,H=44,X=i=>4+(W-8)*i/(n-1),Y=v=>H-4-(H-8)*v/mx,pl=pts.map(q=>X(q.i)+','+Y(q.v)).join(' '),q=pts[pts.length-1];
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;direction:ltr" aria-hidden="true"><polygon points="'+X(pts[0].i)+','+(H-4)+' '+pl+' '+X(q.i)+','+(H-4)+'" fill="'+l.color+'" opacity=".12"/><polyline fill="none" stroke="'+l.color+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="'+pl+'"/><circle cx="'+X(q.i)+'" cy="'+Y(q.v)+'" r="3.6" fill="'+l.color+'"/></svg>'};
+ const card=l=>{const v=trVerdict(l),pc=PILL[v.c]||PILL[''];return '<div style="border:1px solid #e6eaf3;border-radius:16px;padding:12px 14px;background:#fff"><div style="display:flex;align-items:center;gap:6px;font-weight:700"><i style="width:10px;height:10px;border-radius:50%;background:'+l.color+'"></i>'+esc(l.name)+'</div>'+
+  '<div style="font-size:30px;font-weight:800;margin:6px 0 2px;color:'+l.color+'">'+(v.last==null?'-':m[2](v.last))+'</div>'+
+  '<div style="display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:'+pc[0]+';color:'+pc[1]+'">'+v.t+'</div>'+
+  '<div style="font-size:12.5px;color:var(--mu);margin:4px 0 6px;min-height:18px">'+(v.av==null?'':'كان '+m[2](v.av))+'</div>'+spark(l)+'</div>'};
+ const btn=(k,t)=>'<button class="btn '+(trm===k?'':'ghost')+'" onclick="trm=\''+k+'\';render()">'+t+'</button>';
+ return '<div class="c"><h2>📈 بيتطوروا ولا لأ؟</h2><div class="row" style="margin-bottom:6px">'+btn('l','Leads للإعلان')+btn('w','جابت Leads')+btn('z','بدون Click')+'</div>'+
+ '<p style="color:var(--mu);margin:0 0 10px">'+esc(m[0])+(m[3]?' — الأعلى أحسن':' — الأقل أحسن')+'. الرقم الكبير هو آخر سحبة، والخط هو الاتجاه من '+esc(String(D.dates[0]).slice(5))+' لحد '+esc(String(D.dates[D.dates.length-1]).slice(5))+'.</p>'+
+ '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+D.lines.map(card).join('')+'</div>'+
+ '<p style="color:var(--mu);font-size:12.5px;margin:10px 0 0">الحكم = آخر سحبة مقابل متوسط 4 سحبات قبلها، ومحتاج 10 إعلانات على الأقل في كل نقطة. الإعلانات الجديدة بتنزّل الرقم مؤقتاً، فاعتبره مؤشر مش حساب دقيق.</p></div>'}
+function vTr(){const S=histSeries();if(S.length<1||!S[0].n&&S.length<2)return '<div class="c"><div class="e">الاتجاه بيظهر بعد ما تتسجل سحبتين أو أكتر.</div></div>';
+ return trChart()+'<div class="c"><h2>الاتجاه الأسبوعي</h2><div class="t"><table><tr><th>تاريخ السحب</th><th>إعلانات</th><th>Leads</th><th>Leads للإعلان</th><th>جابت Leads</th><th>بدون Click</th></tr>'+S.map(x=>'<tr><td>'+esc(x.d)+'</td><td>'+x.n+'</td><td>'+x.ls+'</td><td>'+(x.n?(x.ls/x.n).toFixed(2):'-')+'</td><td>'+(x.n?pct(x.w/x.n):'-')+'</td><td>'+(x.n?pct(x.z/x.n):'-')+'</td></tr>').join('')+'</table></div><p style="color:var(--mu);font-size:12.5px;margin:8px 0 0">Bayut بتعرض آخر 30 يوم متحركين، فالفرق بين سحبتين اتجاه مش حساب دقيق لأسبوع.</p></div>'}
+function vCh(){return '<div class="c"><div id="log">'+(CH.length?CH.map(m=>'<div class="bub '+(m.role==='user'?'me':'ai')+'">'+(m.role==='user'?esc(m.content):md(m.content))+'</div>').join(''):'<div class="e">👋 اختار أي سؤال من الأزرار اللي تحت وهجاوبك من أرقام إعلاناتك.</div>')+(BUSY?'<div class="bub ai">بفكر...</div>':'')+'</div><div class="chips">'+qb(QS.filter(x=>(!x[2]||ME.role==='manager')&&MAINQ.includes(x[0])))+'</div><details><summary style="cursor:pointer;color:var(--nv)">أسئلة تانية</summary><div class="chips">'+qb(QS.filter(x=>(!x[2]||ME.role==='manager')&&!MAINQ.includes(x[0])))+'</div></details><div class="send"><textarea id="qi" placeholder="اختار من الأزرار، أو اكتب نفس السؤال..."></textarea><button class="btn" id="sn"'+(BUSY?' disabled':'')+'>ابعت</button></div></div>'}
+function vUp(){const ch=(k,l)=>'<span class="p '+(UF[k]?'g':'a')+'">'+(UF[k]?'✅ ':'⏳ ')+l+(UF[k]?': '+esc(UF[k].name):'')+'</span>';return '<div class="c"><h2>⬆️ رفع الشيتات</h2><div class="n">اسحب الملفات التلاتة مرة واحدة أو اختارهم، والتطبيق بيعرف كل ملف لوحده وبيقترح تاريخ السحب. ملف Insights ضروري، والباقي بيحسّن الدقة.</div><label class="drop" id="dz">📂 اسحب الملفات هنا أو اضغط للاختيار<input id="fs" type="file" accept=".xlsx" multiple hidden></label><div style="margin:10px 0">'+ch('ins','Insights')+ch('act','Active Listings')+ch('cr','Credits')+'</div><div class="row"><label>تاريخ السحب<input id="fd" type="date" value="'+(UFD||new Date().toISOString().slice(0,10))+'"></label><button class="btn" id="ld"'+(UF.ins?'':' disabled')+'>حلّل وارفع</button></div><div id="us"></div></div><div class="c"><h2>🗂️ السحبات المسجلة</h2>'+(PULLS.length?PULLS.map(p=>'<span class="p">'+esc(p.pulled_on)+'</span>').join(''):'<div class="e">لسه مفيش</div>')+'</div>'}
+async function readRows(f,key,pref){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const nm=wb.SheetNames.includes(pref)?pref:wb.SheetNames[0];
+ const a=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:''});const h=a.findIndex(r=>r.some(c=>String(c).trim()===key));
+ if(h<0)throw new Error('مش لاقي العمود '+key+' في '+f.name);const cols=a[h].map(c=>String(c).trim()),k=cols.indexOf(key);
+ return a.slice(h+1).filter(r=>r[k]!==''&&r[k]!=null).map(r=>{const o={};cols.forEach((c,i)=>{if(c)o[c]=r[i]});return o})}
+function toIso(v){const P=n=>String(n).padStart(2,'0');if(v==null||v==='')return '';
+ if(v instanceof Date)return isNaN(v)?'':v.getFullYear()+'-'+P(v.getMonth()+1)+'-'+P(v.getDate());
+ if(typeof v==='number'){if(v<20000||v>80000)return '';const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+P(d.getUTCMonth()+1)+'-'+P(d.getUTCDate())}
+ const t=String(v).trim();let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(t);if(m)return m[1]+'-'+m[2]+'-'+m[3];
+ m=/^(\d{1,2})[-\/ ]([A-Za-z]{3})[A-Za-z]*[-\/ ](\d{2,4})$/.exec(t);if(m){const k='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf(m[2].toLowerCase());if(k>=0)return (m[3].length===2?2000+ +m[3]:+m[3])+'-'+P(k+1)+'-'+P(+m[1])}
+ m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);if(m){const a=+m[1],b=+m[2];if(a>12)return m[3]+'-'+P(b)+'-'+P(a);if(b>12)return m[3]+'-'+P(a)+'-'+P(b)}
+ return ''}
+let PBI={col:'',found:false};
+function crDateFn(cr){PBI={col:'',found:false};if(!cr.length)return null;const cd=v=>{if(typeof v==='number')return toIso(v);const t=String(v==null?'':v).replace(/\s+\d{1,2}:\d{2}.*$/,'').trim(),m=/^(\d{2})-(\d{2})-(\d{2})$/.exec(t);if(m&&+m[1]>=20&&+m[2]<=12)return '20'+m[1]+'-'+m[2]+'-'+m[3];return toIso(t)};const s=cr.slice(0,300);let best=null;Object.keys(cr[0]).filter(c=>!/^(listing id|credits|action performed)$/i.test(c)).forEach(c=>{const ok=s.filter(r=>cd(r[c])).length/s.length;if(ok>=.8){const sc=ok+(/date|time|on|created|performed/i.test(c)?1:0);if(!best||sc>best.sc)best={c,sc}}});if(!best)return null;PBI={col:best.c,found:true};return r=>cd(r[best.c])}
+function buildRows(ins,act,cr,pid,pd){const st={};act.forEach(r=>st[r['Listing ID']]=String(r['Completion Status']||''));const cc={},ht={},LO={},MO={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11},iso=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');act.forEach(r=>{const d=toIso(r['Listed On']);if(d)LO[r['Listing ID']]=d});
+ const DF=crDateFn(cr),pb={};cr.forEach(r=>{const id=r['Listing ID'],c=num(r['Credits']),a=String(r['Action Performed']||'');cc[id]=(cc[id]||0)+c;if(/Hot/i.test(a))ht[id]=(ht[id]||0)+c;if(DF&&/Listing published/i.test(a)){const ev=DF(r);if(ev){const g=Math.floor((new Date(pd+'T00:00:00')-new Date(ev+'T00:00:00'))/864e5);if(g>=0&&g<7)pb[id]=(pb[id]||0)+1}}});
+ const seen={};const M=ins.filter(r=>{const id=r['Listing ID'];if(seen[id])return false;seen[id]=1;return true}).map(r=>{const id=r['Listing ID'];return {pull_id:pid,listing_id:num(id),owner_name:String(r['Listing Owner']||'-'),category:String(r['Category']||''),location:String(r['Location']||''),sub_location:String(r['Sub Location']||''),price:num(r['Price (EGP)']),status:st[id]||'',listed_on:LO[id]||toIso(r['Listed On']),impressions:num(r['Impressions']),clicks:num(r['Clicks']),leads:num(r['Leads']),images:parseInt(String(r['Images']).split('/')[0])||0,credits:cc[id]||0,hot_credits:ht[id]||0,pub7:pb[id]||0}}),ids=new Set(M.map(x=>x.listing_id)),EX=act.filter(r=>!ids.has(num(r['Listing ID']))).map(r=>{const id=r['Listing ID'];return {pull_id:pid,listing_id:num(id),owner_name:String(r['Listing Owner']||'-'),category:String(r['Category']||''),location:String(r['Location 3']||''),sub_location:String(r['Location 4']||''),price:num(r['Price (EGP)']),status:st[id]||'',listed_on:LO[id]||'',impressions:0,clicks:0,leads:0,images:0,credits:cc[id]||0,hot_credits:ht[id]||0,pub7:pb[id]||0}});return M.concat(EX)}
+async function upload(){const s=$('#us'),f=[UF.ins,UF.act,UF.cr],d=$('#fd').value;if(!f[0]||!d){s.innerHTML='<div class="n">لازم ملف Insights والتاريخ على الأقل.</div>';return}
+ s.textContent='بحلل...';try{const [a,b,c]=await Promise.all([readRows(f[0],'Listing ID','Sale Listings'),f[1]?readRows(f[1],'Listing ID','Sale Listings'):[],f[2]?readRows(f[2],'Action Performed'):[]]);
+  const {data:p,error:e1}=await sb.from('pulls').upsert({pulled_on:d},{onConflict:'pulled_on'}).select().single();if(e1)throw e1;
+  const {error:e2}=await sb.from('listing_stats').delete().eq('pull_id',p.id);if(e2)throw e2;
+  const rows=buildRows(a,b,c,p.id,d);let noPb=false;for(let i=0;i<rows.length;i+=200){let bt=rows.slice(i,i+200);if(noPb)bt=bt.map(({pub7,...x})=>x);let {error}=await sb.from('listing_stats').insert(bt);if(error&&!noPb&&/pub7/.test(error.message||'')){noPb=true;bt=bt.map(({pub7,...x})=>x);({error}=await sb.from('listing_stats').insert(bt))}if(error)throw error}
+  s.innerHTML='<div class="n">اترفع: '+rows.length+' إعلان بتاريخ '+esc(d)+'.'+(rows.filter(r=>!r.listed_on).length?' ⚠️ '+rows.filter(r=>!r.listed_on).length+' إعلان بدون تاريخ نزول مفهوم.':'')+(f[1]?'':' ⚠️ من غير Active Listings مفيش Ready/Off Plan.')+(f[2]?'':' ⚠️ من غير Credits مفيش كريديت.')+(noPb?' ⚠️ التجديد ماتحفظش: شغّل supabase_pub7.sql في Supabase وارفع تاني.':f[2]?(PBI.found?' 🔄 التجديد محسوب من عمود "'+esc(PBI.col)+'" في Credits، بعدد المتجدد: '+rows.filter(r=>r.pub7>0&&!(r.listed_on&&(new Date(d+'T00:00:00')-new Date(r.listed_on+'T00:00:00'))/864e5<7)).length+' إعلان.':' ⚠️ مش لاقي عمود تاريخ في Credits، فالتجديد مش محسوب.'):'')+'</div>';UF={};UFD='';await loadData();tab='me';setTimeout(render,700)}catch(e){s.innerHTML='<div class="n" style="background:var(--rb);color:var(--rd)">'+esc(e.message||e)+'</div>'}}
+const nz=s=>String(s).replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[؟?\s]+/g,' ').trim();
+const CAVEAT='\n\n_الأرقام من آخر 30 يوم وبتتحدث بتأخير، فاعتبرها اتجاه._';
+const lpl=(a)=>a.n?(a.ls/a.n).toFixed(2):'0';
+const idl=(arr,f)=>arr.slice(0,3).map(f).join('، ');
+function ansMonth(){const S=histSeries().filter(x=>x.n);if(!S.length)return 'مفيش بيانات لسه.';const L=S[S.length-1],mo=S.filter(x=>x.d.slice(0,7)===L.d.slice(0,7)),rs=mine(),A=agg(rs);
+ let t='**الشهر ده (آخر سحبة '+L.d+')**\n* '+L.n+' إعلان، '+L.ls+' Lead ('+(L.n?(L.ls/L.n).toFixed(2):0)+' للإعلان)\n* جابت Leads: '+L.w+' ('+pct(L.w/L.n)+')، وبدون Click: '+L.z+' ('+pct(L.z/L.n)+')';
+ if(mo.length>1){const F=mo[0];t+='\n* من أول سحبة في الشهر ('+F.d+'): Leads '+F.ls+' إلى '+L.ls+'، وLeads للإعلان '+(F.ls/F.n).toFixed(2)+' إلى '+(L.ls/L.n).toFixed(2)}else t+='\n* دي أول سحبة في الشهر، والمقارنة بتبدأ بعد السحبة الجاية.';
+ const sg=seg(rs,r=>r[LOC]+'|'+r[ST],k=>{const p=k.split('|');return (AL[p[0]]||p[0])+' - '+(p[1]||'؟')}).filter(s=>s.a.n>=3).sort((x,y)=>y.a.l-x.a.l);
+ if(sg.length>1){t+='\n\n**أقوى شريحة:** '+sg[0].k+' ('+sg[0].a.n+' إعلان، '+sg[0].a.l.toFixed(2)+' Lead للإعلان)\n**أضعف شريحة:** '+sg[sg.length-1].k+' ('+sg[sg.length-1].a.n+' إعلان، '+sg[sg.length-1].a.l.toFixed(2)+')'}
+ const c={};rs.forEach(r=>{const k=cls(r);c[k]=(c[k]||0)+1});t+='\n\n**إعلاناتك:** '+CL.map(k=>k+' '+(c[k]||0)).join('، ');return t+CAVEAT}
+function ansFix(){const rs=mine(),cb=rs.filter(r=>r[CK]>=10&&r[LS]===0).sort((x,y)=>y[CK]-x[CK]),zc=rs.filter(r=>r[CK]===0).sort((x,y)=>y[IM]-x[IM]),lo=rs.filter(r=>cls(r)==='ظهور ضعيف');let t='**أولويات التعديل:**',i=0;
+ if(cb.length)t+='\n'+(++i)+'. **Clicks بدون Lead ('+cb.length+' إعلان):** الناس بتدخل ومابتتصلش. راجع السعر والوصف ورقم التواصل والرد على المكالمات. ابدأ بـ: '+idl(cb,r=>r[ID]+' ('+r[CK]+' Click)');
+ if(zc.length)t+='\n'+(++i)+'. **ظاهر وبدون Click ('+zc.length+' إعلان):** غالباً العنوان أو الصورة الأولى أو السعر. ابدأ بالأكتر ظهوراً: '+idl(zc,r=>r[ID]+' (ظهور '+fm(r[IM])+')');
+ if(lo.length)t+='\n'+(++i)+'. **ظهور ضعيف جداً ('+lo.length+' إعلان أقل من 100 ظهور):** مش بيتشاف أصلاً. فكّر في إعادة نشره، أو Hot لو Ready وسعره من 3M لـ 13M وخارج العاصمة.';
+ const z=seg(rs,r=>r[CAT]+'|'+r[LOC],k=>{const p=k.split('|');return (AC[p[0]]||p[0])+' في '+(AL[p[1]]||p[1])}).filter(s=>s.a.n>=5&&s.a.ls===0);
+ if(z.length)t+='\n'+(++i)+'. **شرايح بدون ولا Lead:** '+z.slice(0,3).map(s=>s.k+' ('+s.a.n+' إعلان)').join('، ')+'. قلل النشر فيها.';
+ if(!i)t+='\nمفيش مشاكل واضحة في آخر سحبة.';return t+CAVEAT}
+async function loadPrev(){if(PREVROWS||PULLS.length<2)return;const rows=await pageAll(()=>sb.from('listing_stats').select('*').eq('pull_id',PULLS[1].id).order('listing_id'));PREVROWS=rows.map(toRow)}
+async function ansBetter(){await loadPrev();if(!PREVROWS)return 'محتاج سحبتين على الأقل عشان أقارن.';const own=ME.role==='manager'?who:ME.owner_name,P=PREVROWS.filter(r=>!own||r[OW]===own),C=mine(),pm={};P.forEach(r=>pm[r[ID]]=r);
+ const a=agg(C),b=agg(P),nw=C.filter(r=>!pm[r[ID]]),up=C.filter(r=>pm[r[ID]]&&r[LS]>pm[r[ID]][LS]).sort((x,y)=>(y[LS]-pm[y[ID]][LS])-(x[LS]-pm[x[ID]][LS])),dn=C.filter(r=>pm[r[ID]]&&r[LS]<pm[r[ID]][LS]);
+ let t='**المقارنة: '+PULLS[1].pulled_on+' إلى '+PULLS[0].pulled_on+'**\n* Leads: '+b.ls+' إلى '+a.ls+'، وLeads للإعلان: '+lpl(b)+' إلى '+lpl(a)+'\n* إعلانات جديدة: '+nw.length+' (جابت '+nw.reduce((s,r)=>s+r[LS],0)+' Lead)\n* إعلانات زادت Leads: '+up.length+(up.length?' (أكتر: '+idl(up,r=>r[ID]+' +'+(r[LS]-pm[r[ID]][LS]))+')':'')+'\n* إعلانات قلّت Leads: '+dn.length;
+ t+='\n\n'+(a.l>b.l?'الصورة العامة: **اتحسنت**.':a.l<b.l?'الصورة العامة: **قلّت** شوية.':'الصورة العامة: **ثابتة**.');return t+CAVEAT}
+const USE_AI=false;
+const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0};
+const top1=(rows,i,lab)=>{const m={};rows.forEach(r=>m[r[i]]=(m[r[i]]||0)+1);const k=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];return k?{k:lab(k),c:m[k]}:null};
+const rline=r=>'* '+r[ID]+': '+(AC[r[CAT]]||r[CAT])+' في '+(AL[r[LOC]]||r[LOC])+'، '+m1(r[PR])+'، '+(r[ST]||'-')+' | '+r[CK]+' Click، '+r[LS]+' Lead';
+function ansBest(){const rs=mine().filter(r=>r[LS]>0).sort((x,y)=>y[LS]-x[LS]||y[CK]-x[CK]);if(!rs.length)return 'مفيش إعلانات جابت Leads في آخر سحبة.';const t8=rs.slice(0,8),a=top1(t8,ST,x=>x||'؟'),b=top1(t8,LOC,x=>AL[x]||x),c=top1(t8,CAT,x=>AC[x]||x);
+ return '**أحسن إعلاناتك:**\n'+rs.slice(0,5).map(rline).join('\n')+'\n\n**الشبه بين أحسن '+t8.length+':** أغلبهم '+(c?c.k+' ('+c.c+')':'')+'، في '+(b?b.k+' ('+b.c+')':'')+'، حالتهم '+(a?a.k+' ('+a.c+')':'')+'، وسيط السعر '+m1(med(t8.map(r=>r[PR])))+'.\nكرر نفس النوع والمنطقة والسعر في إعلاناتك الجديدة.'+CAVEAT}
+function ansHot(){const rs=mine(),c=rs.filter(r=>!r[HT]&&r[ST]==='Ready'&&r[PR]>=3e6&&r[PR]<=13e6&&r[LOC]!=='New Capital City'&&r[CK]>=5&&r[IM]<1500&&r[CK]/Math.max(r[IM],1)>=.012).sort((x,y)=>y[CK]/y[IM]-x[CK]/x[IM]);
+ let t='**إعلانات تستاهل Hot:**\n'+(c.length?c.slice(0,6).map(r=>rline(r)+' | CTR '+(r[CK]/r[IM]*100).toFixed(1)+'%').join('\n'):'مفيش إعلان مطابق للشروط دلوقتي.');
+ return t+'\n\n**الشروط:** Ready، السعر من 3M لـ 13M، خارج العاصمة، فيه 5 Clicks أو أكتر، CTR فوق 1.2%، وماعليهوش Hot قبل كده. من بيانات الشركة: الـ Hot نجح في إعلانات Ready بالسعر ده وماجابش في العاصمة ولا فوق 20M. جرّب وقيس النتيجة بعد أسبوع.'+CAVEAT}
+function ansPost(){const rs=mine(),sg=seg(rs,r=>r[LOC]+'|'+r[ST],k=>k).filter(s=>s.a.n>=3).sort((x,y)=>y.a.l-x.a.l).slice(0,3);
+ const bd=[['أقل من 3M',0,3e6],['من 3M لـ 5M',3e6,5e6],['من 5M لـ 10M',5e6,1e7],['10M أو أكتر',1e7,1e13]].map(b=>({k:b[0],a:agg(rs.filter(r=>r[PR]>=b[1]&&r[PR]<b[2]))})).filter(x=>x.a.n>=3).sort((x,y)=>y.a.l-x.a.l);
+ let t='**ننزل على إيه (من أداء إعلاناتك):**\n'+(sg.length?sg.map(s=>{const p=s.k.split('|');return '* '+(AL[p[0]]||p[0])+' - '+(p[1]||'؟')+': '+s.a.l.toFixed(2)+' Lead للإعلان ('+s.a.n+' إعلان)'}).join('\n'):'* مفيش بيانات كفاية.');
+ if(bd.length)t+='\n\n**أحسن شريحة سعر عندك:** '+bd[0].k+' ('+bd[0].a.l.toFixed(2)+' Lead للإعلان)';
+ return t+'\n\n**من سوق Bayut (أكتوبر 2026، طلب لكل إعلان):** مدينة نصر 5.1، العبور 2.1، الشروق 1.25، التجمع 0.83، العاصمة 0.58 (زحمة). Ready 1.20 مقابل Off Plan 0.34. يعني الـ Ready في مدينة نصر والعبور والشروق أحسن فرصة. الأرقام دي لشهر أكتوبر وبتتحدث شهرياً.'+CAVEAT}
+function ansNew(){const rs=mine(),ref=new Date(PULLS[0].pulled_on+'T00:00:00'),n=rs.filter(r=>{const d=new Date(r[LD]);return !isNaN(d)&&(ref-d)/864e5<=14&&(ref-d)>=0}).sort((x,y)=>y[LS]-x[LS]);
+ if(!n.length)return 'مفيش إعلانات نزلت في آخر 14 يوم قبل آخر سحبة ('+PULLS[0].pulled_on+').';const a=agg(n);
+ return '**إعلاناتك اللي نزلت في آخر 14 يوم ('+n.length+'):**\n* جابوا '+a.ls+' Lead ('+a.l.toFixed(2)+' للإعلان)، و'+a.w+' منهم جابوا Leads\n* بدون Click: '+a.z+'\n'+n.slice(0,5).map(rline).join('\n')+'\n\nالإعلانات الجديدة بتاخد وقت عشان الأرقام تكمل، خصوصاً آخر 3 أيام.'+CAVEAT}
+function ansCredits(){const rs=mine(),a=agg(rs),ht=rs.reduce((s,r)=>s+r[HT],0);if(!a.cr)return 'مفيش بيانات كريديت في آخر سحبة. المدير لازم يرفع ملف Credits Consumption مع الشيتات.';
+ const t=rs.filter(r=>r[CR]>0).sort((x,y)=>y[CR]-x[CR]).slice(0,5);
+ return '**الكريديت على إعلاناتك (من ملف الكريديت اللي اترفع):**\n* إجمالي: '+fm(a.cr)+' كريديت، منها Hot: '+fm(ht)+'\n* Leads: '+a.ls+(a.ls?' (حوالي '+fm(a.cr/a.ls)+' كريديت لكل Lead، تقريبي لأن فترة الكريديت غير فترة الـ Leads)':'')+'\n\n**أعلى 5 إعلانات صرفاً:**\n'+t.map(r=>'* '+r[ID]+': '+fm(r[CR])+' كريديت، '+r[LS]+' Lead').join('\n')+'\n\nالكريديت بيتحسب على الفترة اللي في ملف الكريديت بس، مش كل الفترة.'+CAVEAT}
+function ansArea(){const sg=seg(mine(),r=>r[LOC],k=>AL[k]||k).filter(s=>s.a.n>=2).sort((x,y)=>y.a.ls-x.a.ls);if(!sg.length)return 'مفيش بيانات كفاية.';
+ return '**مناطقك:**\n'+sg.map(s=>'* '+s.k+': '+s.a.n+' إعلان، '+s.a.ls+' Lead ('+s.a.l.toFixed(2)+' للإعلان)').join('\n')+CAVEAT}
+function ansHelp(){return '**ازاي تقرا الأرقام:**\n* **ممتاز:** 10 Leads أو أكتر. **كويس:** من 5 لـ 9 Leads. **جاب Lead:** من 1 لـ 4 Leads، يعني لسه ضعيف.\n* **Clicks بدون Lead:** 10 Clicks أو أكتر ومفيش Lead. الناس بتدخل ومابتتصلش، فراجع السعر والوصف ورقم التواصل.\n* **بدون Click:** اتشاف ومحدش ضغط عليه. غالباً العنوان أو الصورة الأولى أو السعر.\n* **ظهور ضعيف:** أقل من 100 ظهور.\n\n**الأرقام جاية من Bayut** وبتتسحب كل خميس. بتعرض آخر 30 يوم، وبتتحدث بتأخير، فالفرق بين أسبوعين اتجاه مش رقم دقيق. إعلانات آخر 3 أيام لسه مش كاملة.'}
+
+const REF=()=>new Date(PULLS[0].pulled_on+'T00:00:00'),dAge=r=>{const d=new Date(r[LD]);return isNaN(d)?null:Math.floor((REF()-d)/864e5)};
+const ln=(k,a)=>'\n* **'+k+':** '+a.n+' إعلان، '+a.ls+' Lead ('+a.l.toFixed(2)+' للإعلان)';
+function bands(rs,f,defs){return defs.map(d=>({k:d[0],a:agg(rs.filter(r=>f(r)>=d[1]&&f(r)<d[2]))})).filter(x=>x.a.n)}
+const WKS=()=>{const d=new Date(PULLS[0].pulled_on+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+1)%7);return d.toISOString().slice(0,10)},isNW=r=>{const d=String(r[LD]||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(d)&&d>=WKS()&&d<=PULLS[0].pulled_on};
+let wkShow='';
+const PWR=()=>{const e=new Date(WKS()+'T00:00:00Z'),b=new Date(e);b.setUTCDate(b.getUTCDate()-7);e.setUTCDate(e.getUTCDate()-1);return [b.toISOString().slice(0,10),e.toISOString().slice(0,10)]},isPW=r=>{const d=String(r[LD]||'').slice(0,10),w=PWR();return /^\d{4}-\d{2}-\d{2}$/.test(d)&&d>=w[0]&&d<=w[1]};
+function wkList(rs,k){const w=k==='cur'?[WKS(),PULLS[0].pulled_on]:PWR(),ls=rs.filter(k==='cur'?isNW:isPW).sort((a,b)=>String(b[LD]).localeCompare(String(a[LD]))||b[LS]-a[LS]);
+ return '<div class="c"><h2>📋 إعلانات نزلت '+(k==='cur'?'الأسبوع ده':'الأسبوع اللي فات')+' ('+ls.length+' إعلان، '+ls.reduce((q,r)=>q+r[LS],0)+' Lead)</h2><p style="color:var(--mu);margin:0 0 8px">من '+w[0]+' لحد '+w[1]+'. اللي لسه شغال في آخر سحبة بس.</p>'+(ls.length?'<div class="t"><table><tr><th>الإعلان</th><th>الماركتير</th><th>المنطقة</th><th>الحالة</th><th>نزل في</th><th>Leads</th></tr>'+ls.map(r=>'<tr><td>'+r[ID]+'</td><td>'+esc(r[OW])+'</td><td>'+esc(AL[r[LOC]]||r[LOC])+' - '+esc(AC[r[CAT]]||r[CAT])+'</td><td>'+esc(r[ST])+'</td><td>'+String(r[LD]).slice(0,10)+'</td><td>'+r[LS]+'</td></tr>').join('')+'</table></div>':'<div class="e">مفيش إعلانات نزلت في الفترة دي.</div>')+'</div>'}
+let WKG=null;
+const bnd=d=>PULLS.find(p=>p.pulled_on<=d);
+async function pullLeads(id){const r=await pageAll(()=>sb.from('listing_stats').select('listing_id,leads').eq('pull_id',id).order('listing_id'));const m={};r.forEach(x=>{m[x.listing_id]=x.leads||0});return m}
+async function loadWkLeads(){WKG=null;if(!ME||ME.role!=='manager'||PULLS.length<2)return;const cur=PULLS[0],pw=PWR(),bC=bnd(WKS()),bP=bnd(pw[0]),cm={};ROWS.forEach(r=>{cm[r[ID]]=r[LS]});const cache={};cache[cur.id]=cm;
+ const get=async p=>{if(!p)return null;if(!cache[p.id])cache[p.id]=await pullLeads(p.id);return cache[p.id]};
+ WKG={cur:{a:bC,z:cur,ma:await get(bC),mz:cm},prev:{a:bP,z:bC,ma:await get(bP),mz:await get(bC)}}}
+function wkGain(k,rows){const g=WKG&&WKG[k];if(!g||!g.a||!g.z||!g.ma||!g.mz||g.a.id===g.z.id&&k==='prev')return null;const out=[];rows.forEach(r=>{const e=g.mz[r[ID]];if(e==null)return;const d=e-(g.ma[r[ID]]||0);if(d>0)out.push({r,d})});out.sort((x,y)=>y.d-x.d);return {a:g.a.pulled_on,z:g.z.pulled_on,list:out,tot:out.reduce((q,x)=>q+x.d,0)}}
+function gainList(rows,k){const G=wkGain(k,rows),nm=k==='cur'?'الأسبوع ده':'الأسبوع اللي فات';
+ if(!G)return '<div class="c"><h2>📋 Leads '+nm+'</h2><div class="e">محتاج سحبة قبل بداية الفترة دي عشان أقارن.</div></div>';
+ return '<div class="c"><h2>📋 Leads '+nm+' ('+G.tot+' Lead في '+G.list.length+' إعلان)</h2><p style="color:var(--mu);margin:0 0 8px">الفرق بين سحبة '+G.a+' وسحبة '+G.z+'. حد أدنى، واللي لسه موجود في آخر سحبة بس، لأن Leads اللي عدّت 30 يوم بتطلع من نافذة Bayut.</p>'+(G.list.length?'<div class="t"><table><tr><th>الإعلان</th><th>الماركتير</th><th>المنطقة</th><th>نزل في</th><th>Leads جديدة</th><th>إجمالي Leads</th></tr>'+G.list.map(x=>'<tr><td>'+x.r[ID]+'</td><td>'+esc(x.r[OW])+'</td><td>'+esc(AL[x.r[LOC]]||x.r[LOC])+' - '+esc(AC[x.r[CAT]]||x.r[CAT])+'</td><td>'+String(x.r[LD]).slice(0,10)+'</td><td><b>+'+x.d+'</b></td><td>'+x.r[LS]+'</td></tr>').join('')+'</table></div>':'<div class="e">مفيش Leads جديدة في الفترة دي.</div>')+'</div>'}
+function tmStats(rows){const m={};rows.forEach(r=>(m[r[OW]]=m[r[OW]]||[]).push(r));return Object.keys(m).map(o=>{const rs=m[o],rm=rs.filter(mt),a=agg(rm),ag=rs.map(dAge).filter(x=>x!=null&&x>=0),X=expd(rm,rows.filter(mt));return {o,rs,a,ag,ex:X.ex,ac:X.ac,nc:X.n,sk:X.sk,rn:rs.filter(r=>r[PB]>0&&!(dAge(r)!=null&&dAge(r)<7)).length,rl:rs.filter(r=>r[PB]>0&&!(dAge(r)!=null&&dAge(r)<7)).reduce((q,r)=>q+r[LS],0),nl:rs.filter(r=>{const g=dAge(r);return g!=null&&g>=0&&g<7}).reduce((q,r)=>q+r[LS],0),n7:ag.filter(x=>x<7).length,nw:rs.filter(isNW).length,nwl:rs.filter(isNW).reduce((q,r)=>q+r[LS],0),n30:ag.filter(x=>x<30).length,ctr:a.im?a.ck/a.im:0,cvr:a.ck?a.ls/a.ck:0,cpl:a.ls?a.cr/a.ls:0}}).sort((x,y)=>y.a.ls-x.a.ls)}
+function alertText(){const T=tmStats(fr()),A=agg(fr().filter(mt)),cv=A.ck?A.ls/A.ck:0;let o=[];T.forEach(t=>{if(t.a.n>=5&&t.n7>0&&t.n7<TG()/2)o.push('* **'+t.o+'** نزل '+t.n7+' إعلان بس آخر 7 أيام والهدف '+TG()+'.');if(t.a.n>=5&&t.n7===0)o.push('* **'+t.o+'** مانزلش أي إعلان آخر 7 أيام.');if(t.nc>=15&&t.a.l<=A.l*.8&&t.ex>0&&t.ac/t.ex>.8)o.push('* **'+t.o+'** أقل من المتوسط بسبب اختيار المناطق مش التنفيذ. راجع توزيع إعلاناته.');if(lowSig(t))o.push('* **'+t.o+'** جاب '+t.ac+' Lead بس، والمتوقع حوالي '+t.ex.toFixed(0)+' ('+pct(t.ac/t.ex)+') بالمقارنة بزمايله على نفس المناطق والحالة، من '+t.nc+' إعلان. محتاج مراجعة لشغله.');if(t.a.ck>=50&&t.cvr<cv*.5)o.push('* **'+t.o+'** ناس كتير بتدخل على إعلاناته بس قليل بيتواصل. راجع الأسعار والوصف ورقم التواصل.');if(t.a.n>=10&&t.a.z/t.a.n>.15)o.push('* **'+t.o+'** '+pct(t.a.z/t.a.n)+' من إعلاناته محدش دخل عليها.')});return o.length?o.join('\n'):'مفيش تنبيهات دلوقتي.'}
+function wkCard(T,HP){const S=k=>T.reduce((q,t)=>q+t[k],0),f=v=>HP?v:'—',row=(nm,a,b,c,d)=>'<tr><td>'+nm+'</td><td>'+a+'</td><td>'+b+'</td><td>'+f(c)+'</td><td>'+f(d)+'</td><td>'+f(a+c)+'</td><td>'+f(b+d)+'</td></tr>';
+ return '<div class="c"><h2>📈 نشاط الأسبوع ده (من السبت '+WKS()+' لحد '+PULLS[0].pulled_on+')</h2><div class="t"><table><tr><th>الماركتير</th><th>نزل جديد</th><th>Leads الجديد</th><th>اتجدد</th><th>Leads المتجدد</th><th>إجمالي الإعلانات</th><th>إجمالي Leads</th></tr>'+T.map(t=>row(esc(t.o),t.nw,t.nwl,t.rn,t.rl)).join('')+row('<b>الفريق</b>',S('nw'),S('nwl'),S('rn'),S('rl'))+'</table></div><small style="color:var(--mu)">«نزل جديد» من أول السبت. «اتجدد» لسه محسوب آخر 7 أيام.</small>'+(HP?'':'<div class="n" style="margin-top:8px">التجديد مش ظاهر لسه: شغّل supabase_pub7.sql في Supabase، وارفع الشيتات التلاتة ومعاهم Credits.</div>')+'</div>'}
+function vTm(){const T=tmStats(fr());if(!T.length)return '<div class="c"><div class="e">مفيش نتايج بالفلاتر دي.</div></div>';const A=agg(fr()),av=agg(fr().filter(mt)).l,n7=T.reduce((q,t)=>q+t.nw,0),RN=T.reduce((q,t)=>q+t.rn,0),HP=ROWS.some(r=>r[PB]>0),stt=t=>t.nc<15||!(t.ex>0)?['بيانات قليلة','']:t.ac/t.ex>=1.15?['أعلى من المتوقع','g']:lowSig(t)?['أقل من المتوقع','r']:t.ac/t.ex<=.8?['أقل شوية (مش مؤكد)','a']:['قريب من المتوقع','a'],al=alertText().split('\n').filter(x=>x.startsWith('* '));
+const nPW=fr().filter(isPW).length,tg=(k,v,l)=>'<div class="kc'+(wkShow===k?' on':'')+'" onclick="wkShow=wkShow===\''+k+'\'?\'\':\''+k+'\';render()"><b>'+v+'</b><span>'+l+' 👆</span></div>';
+let h='<div class="k k4">'+tg('cur',n7,'نزلوا الأسبوع ده')+'<div><b>'+T.reduce((q,t)=>q+t.nwl,0)+'</b><span>Leads الإعلانات اللي نزلت الأسبوع ده</span></div>'+tg('prev',nPW,'نزلوا الأسبوع اللي فات')+'<div><b>'+fr().filter(isPW).reduce((q,r)=>q+r[LS],0)+'</b><span>Leads الإعلانات اللي نزلت الأسبوع اللي فات</span></div></div>'+(wkShow?wkList(fr(),wkShow):'');
+h+=wkCard(T,HP);h+='<div class="c al"><h2>🔔 محتاج انتباهك</h2>'+(al.length?md(al.slice(0,3).join('\n'))+(al.length>3?'<details><summary style="cursor:pointer">باقي التنبيهات ('+(al.length-3)+')</summary>'+md(al.slice(3).join('\n'))+'</details>':''):'<div class="e">كله تمام ✅</div>')+'</div>';
+h+='<div class="tcs">'+T.map(t=>{const s=stt(t),w=why(t,av).replace('<br>','');return '<div class="tc"><div class="th"><b>'+esc(t.o)+'</b><span class="p '+s[1]+'">'+s[0]+'</span></div><div class="tn"><div><b>'+t.rs.length+'</b><span>إعلان</span></div><div><b>'+t.a.ls+'</b><span>Leads</span></div><div><b>'+t.nw+'/'+TG()+'</b><span>نزل / الهدف</span></div></div>'+(HP?'<div class="tn"><div><b>'+t.nw+'</b><span>جديد</span></div><div><b>'+t.rn+'</b><span>اتجدد (قديم)</span></div><div><b>'+(t.nw+t.rn)+'</b><span>إجمالي الأسبوع</span></div></div>':'')+(w?'<small>'+w+'</small>':'')+'</div>'}).join('')+'</div>';
+h+='<div class="row"><button class="btn ghost" id="cp">📋 انسخ تقرير للواتساب</button></div>';
+const B=byArea(fr());h+='<details class="c"><summary style="cursor:pointer;font-weight:700;color:var(--nv)">📋 تفاصيل أكتر</summary>'+(B.length?'<h2 style="margin-top:12px">مين أحسن في كل منطقة (Leads للإعلان)</h2><div class="t"><table>'+B.map(x=>'<tr><td>'+esc(x.k)+'</td>'+x.L.map((z,i)=>'<td class="'+(i===0?'g':'')+'">'+esc(z.o)+': '+z.a.l.toFixed(2)+' ('+z.a.n+')</td>').join('')+'</tr>').join('')+'</table></div>':'')+'<div class="t" style="margin-top:12px"><table><tr><th>الماركتير</th><th>نزل 7 أيام</th><th>نزل 30 يوم</th><th>Lead لكل 100 كريديت</th><th>بدون Click</th></tr>'+T.map(t=>'<tr><td>'+esc(t.o)+'</td><td>'+t.n7+'</td><td>'+t.n30+'</td><td>'+(t.a.cr?(t.a.ls/t.a.cr*100).toFixed(1):'-')+'</td><td>'+pct(t.a.z/t.a.n)+'</td></tr>').join('')+'</table></div></details>';return h}
+function ansTeam(){const T=tmStats(fr());return '**ترتيب الفريق بالـ Leads:**'+T.map((t,i)=>'\n* **'+(i+1)+'. '+t.o+':** '+t.a.ls+' Lead من '+t.a.n+' إعلان ('+t.a.l.toFixed(2)+' للإعلان)، نزل '+t.n7+' إعلان آخر 7 أيام و'+t.n30+' آخر 30 يوم.').join('')+CAVEAT}
+function ansPosted(){const T=tmStats(mine());return '**النزول حسب تاريخ Listed On:**'+T.map(t=>'\n* **'+t.o+':** '+t.n7+' آخر 7 أيام، '+t.n30+' آخر 30 يوم، من إجمالي '+t.a.n+' إعلان نشط.').join('')}
+function ansAlert(){return '**تنبيهات الفريق:**\n'+alertText()+CAVEAT}
+function ansCpl(){const rs=mine(),a=agg(rs);if(!a.cr)return 'مفيش بيانات كريديت. ارفع ملف Credits Consumption مع الشيتات.';const sg=seg(rs,r=>r[LOC],k=>AL[k]||k).filter(s=>s.a.ls>0&&s.a.cr>0).map(s=>({k:s.k,n:s.a.n,c:s.a.cr/s.a.ls})).sort((x,y)=>x.c-y.c);
+return '**تكلفة الـ Lead بالكريديت (إجمالي '+fm(a.cr)+' كريديت'+(a.ls?'، المتوسط '+fm(a.cr/a.ls)+' للـ Lead':'')+'):**'+sg.map(s=>'\n* **'+s.k+':** '+fm(s.c)+' كريديت للـ Lead ('+s.n+' إعلان)').join('')+'\n\nالأقل تكلفة هو الأوفر. المناطق اللي مفيهاش Leads مش ظاهرة لأن تكلفتها لا نهائية.'+CAVEAT}
+function ansPrice(){const b=bands(mine(),r=>r[PR],[['أقل من 3M',0,3e6],['3 - 6M',3e6,6e6],['6 - 10M',6e6,1e7],['10 - 15M',1e7,15e6],['15M فأكتر',15e6,1e12]]);return '**الأداء حسب السعر:**'+b.map(x=>ln(x.k,x.a)).join('')+'\n\nالشريحة اللي فيها أعلى Leads للإعلان هي الأنسب تنزل عليها.'+CAVEAT}
+function ansCat(){const sg=seg(mine(),r=>r[CAT],k=>AC[k]||k).sort((x,y)=>y.a.l-x.a.l);return '**الأداء حسب نوع العقار (مرتب بالـ Leads للإعلان):**'+sg.map(s=>ln(s.k,s.a)).join('')+CAVEAT}
+function ansReady(){const sg=seg(mine(),r=>r[ST]||'؟',k=>k).sort((x,y)=>y.a.l-x.a.l);return '**Ready مقابل Off Plan:**'+sg.map(s=>ln(s.k,s.a)).join('')+CAVEAT}
+function ansImgs(){const b=bands(mine(),r=>r[IMG],[['أقل من 8 صور',0,8],['8 - 14 صورة',8,15],['15 صورة فأكتر',15,999]]);return '**الصور وتأثيرها:**'+b.map(x=>ln(x.k,x.a)).join('')+'\n\nلو الإعلانات اللي صورها أكتر أعلى في Leads للإعلان، كمّل صور الإعلانات الناقصة الأول.'+CAVEAT}
+function ansDead(){const rs=mine(),d=rs.filter(r=>{const g=dAge(r);return g!=null&&g>=14&&r[CK]===0}),w=rs.filter(r=>{const g=dAge(r);return g!=null&&g>=21&&r[LS]===0&&r[CR]>0}),wc=w.reduce((s,r)=>s+r[CR],0);
+return '**إعلانات محتاجة قرار:**\n* **'+d.length+'** إعلان عدى عليه 14 يوم أو أكتر وبدون ولا Click. غيّر العنوان والصورة الأولى والسعر أو أعد نشره.\n* **'+w.length+'** إعلان عدى 21 يوم بدون Lead وصرفنا عليه '+fm(wc)+' كريديت. راجعهم قبل أي تجديد.'+(d.length?'\n\nأمثلة (ID): '+d.slice(0,5).map(r=>r[ID]).join('، '):'')+CAVEAT}
+
+let F={loc:'',cat:'',st:'',q:''},srt='ls';
+const ff=r=>(!F.loc||r[LOC]===F.loc)&&(!F.cat||r[CAT]===F.cat)&&(!F.st||r[ST]===F.st)&&(!F.q||String(r[ID]).includes(F.q));
+const fr=()=>ROWS.filter(ff),TG=()=>TGV||(()=>{try{return parseInt(localStorage.getItem('tg'))||10}catch(e){return 10}})();
+const SORT={ls:(x,y)=>y[LS]-x[LS]||y[CK]-x[CK],ck:(x,y)=>y[CK]-x[CK],im:(x,y)=>y[IM]-x[IM],pr:(x,y)=>y[PR]-x[PR],nw:(x,y)=>String(y[LD]).localeCompare(String(x[LD]))};
+function fbar(){if(!['tm','dt','dc','ch','rv'].includes(tab)||(tab==='dt'&&sub==='tr')||!ROWS.length)return '';const u=i=>[...new Set(ROWS.map(r=>r[i]).filter(Boolean))].sort(),sel=(f,l,v,lb)=>'<label>'+l+'<select class="fl" data-f="'+f+'"><option value="">الكل</option>'+v.map(x=>'<option value="'+esc(x)+'"'+(F[f]===x?' selected':'')+'>'+esc(lb(x))+'</option>').join('')+'</select></label>',on=F.loc||F.cat||F.st||F.q||who;
+return '<details class="c fb"'+(on?' open':'')+'><summary>🔎 فلاتر'+(on?' (شغالة)':'')+'</summary><div class="row" style="margin:8px 0 0">'+(ME.role==='manager'&&tab!=='tm'?'<label>الماركتير<select id="who"><option value="">الكل</option>'+owners().map(o=>'<option'+(o===who?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>':'')+sel('loc','المنطقة',u(LOC),x=>AL[x]||x)+sel('cat','النوع',u(CAT),x=>AC[x]||x)+sel('st','الحالة',u(ST),x=>x)+'<label>رقم الإعلان<input class="fl" data-f="q" value="'+esc(F.q)+'" placeholder="ابحث..." style="width:120px"></label>'+(on?'<button class="btn ghost" id="clr">✖ مسح الفلاتر</button>':'')+'</div></details>'}
+function vSt(){const mg=ME.role==='manager';return '<div class="c"><h2>👤 حسابي</h2><p style="margin:0">الاسم: <b>'+esc(mg?'المدير':ME.owner_name)+'</b><br>الصلاحية: '+(mg?'مدير':'ماركتير')+'<br>آخر تحديث للبيانات: '+(PULLS[0]?esc(PULLS[0].pulled_on):'-')+'</p></div>'+(mg?'<div class="c"><h2>🎯 الهدف الأسبوعي</h2><div class="row"><label>عدد الإعلانات لكل ماركتير في الأسبوع<input id="tgi" type="number" min="1" value="'+TG()+'" style="width:110px"></label><button class="btn" id="tgs">حفظ</button></div><small style="color:var(--mu)">الماركترز بيشوفوه في شاشتهم الرئيسية، وبيظهر في كروت الفريق والتنبيهات.</small><div id="tgm" style="margin-top:8px"></div></div>':'')+'<div class="c"><h2>🔒 تغيير الباسورد</h2><div class="row"><label>الباسورد الجديد<input id="p1" type="password" autocomplete="new-password"></label><label>تأكيد الباسورد<input id="p2" type="password" autocomplete="new-password"></label><button class="btn" id="pws">تغيير</button></div><div id="pm"></div></div><div class="c"><button class="btn ghost" id="out" style="width:100%">🚪 تسجيل الخروج</button></div><p style="text-align:center;color:var(--mu);font-size:13px">IJK Pulse</p>'}
+function expXls(){const d=mine().slice().sort(SORT[srt]).map(r=>({'Listing ID':r[ID],'الماركتير':r[OW],'النوع':AC[r[CAT]]||r[CAT],'المنطقة':AL[r[LOC]]||r[LOC],'السعر':r[PR],'الحالة':r[ST],'تاريخ النزول':r[LD],'ظهور':r[IM],'Clicks':r[CK],'Leads':r[LS],'التشخيص':cls(r),'كريديت':r[CR]})),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d),'Listings');XLSX.writeFile(wb,'IJK_Pulse_'+(PULLS[0]?PULLS[0].pulled_on:'')+'.xlsx')}
+function copyRep(){const T=tmStats(fr()),A=agg(fr()),t='*تقرير IJK Pulse - '+PULLS[0].pulled_on+'*\nإعلانات: '+A.n+' | Leads: '+A.ls+' | كريديت: '+fm(A.cr)+'\n\n'+T.map((x,i)=>(i+1)+'. *'+x.o+'*: '+x.a.ls+' Lead من '+x.a.n+' إعلان ('+x.a.l.toFixed(2)+' للإعلان) | نزل '+x.n7+' من '+TG()+' آخر 7 أيام'+(ROWS.some(r=>r[PB]>0)?' | اتجدد '+x.rn+' | إجمالي '+(x.n7+x.rn)+' | Leads جديد '+x.nl+' / متجدد '+x.rl:'')).join('\n')+'\n\n'+alertText().replace(/\*\*/g,'*')+'\n\n*أهم القرارات:*\n'+decide(fr()).slice(0,3).map((d,i)=>(i+1)+'. '+d.h+' ← '+actOf(d.h)).join('\n');const b=document.querySelector('#cp'),ok=()=>{b.textContent='✅ اتنسخ'};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>{});else{const e=document.createElement('textarea');e.value=t;document.body.appendChild(e);e.select();document.execCommand('copy');e.remove();ok()}}
+
+const ageB=r=>{const g=dAge(r);return g==null?'?':g<30?'y':'o'};
+const LCAP=10;
+function expd(rs,all){const m={},K=r=>ageB(r)==='?'?[r[LOC]+'|'+r[ST]]:[r[LOC]+'|'+r[ST]+'|'+ageB(r)];all.forEach(r=>K(r).forEach(k=>{const x=m[k]=m[k]||{n:0,l:0,o:{}},y=x.o[r[OW]]=x.o[r[OW]]||{n:0,l:0};x.n++;x.l+=Math.min(r[LS],LCAP);y.n++;y.l+=Math.min(r[LS],LCAP)}));let ex=0,ac=0,n=0,sk=0;rs.forEach(r=>{let e=null;for(const k of K(r)){const x=m[k],y=(x&&x.o[r[OW]])||{n:0,l:0},pn=x?x.n-y.n:0;if(pn>=5){e=(x.l-y.l)/pn;break}}if(e==null){sk++;return}ex+=e;ac+=Math.min(r[LS],LCAP);n++});return {ex,ac,n,sk}}
+const lowSig=t=>t.nc>=15&&t.ex>0&&t.ac/t.ex<=.8&&(t.ex-t.ac)>2*Math.sqrt(t.ex);
+const pk=r=>r[CAT]+'|'+r[LOC]+'|'+r[ST],mdn=a=>{a=a.slice().sort((x,y)=>x-y);return a.length?a[a.length>>1]:0};
+function peers(rows){const m={},o={};rows.forEach(r=>(m[pk(r)]=m[pk(r)]||[]).push(r));Object.keys(m).forEach(k=>{if(m[k].length>=5)o[k]={p:mdn(m[k].map(r=>r[PR])),c:mdn(m[k].map(r=>r[IM]?r[CK]/r[IM]:0))}});return o}
+const ev=n=>n>=30?'دليل قوي':n>=15?'دليل متوسط':'دليل مبدئي',DT={up:['🟢','وسّع','g'],down:['🔴','قلّل','r'],fix:['🟡','عدّل','a'],info:['🔵','معلومة','']};
+function decide(rs){rs=rs.filter(r=>{const g=dAge(r);return g==null||g>=7});const A=agg(rs),D=[];if(A.n<10)return D;const cr=A.cr>0,tot=cr?A.cr:A.n,pm=peers(rs),w=cr?'الكريديت':'الإعلانات';
+ seg(rs,r=>(AL[r[LOC]]||r[LOC])+' - '+(r[ST]||'؟'),k=>k).filter(x=>x.a.n>=8).forEach(x=>{const rsh=(cr?x.a.cr:x.a.n)/tot,lsh=A.ls?x.a.ls/A.ls:0,g=lsh-rsh;
+  if(g>=.05)D.push({t:'up',w:g,h:'زوّد إعلانات في '+x.k,e:'بياخد '+pct(rsh)+' من '+w+' وبيجيب '+pct(lsh)+' من الـ Leads ('+x.a.l.toFixed(2)+' Lead للإعلان مقابل '+A.l.toFixed(2)+' للمتوسط).',c:ev(x.a.n)});
+  if(g<=-.08&&x.a.n>=15){const lost=Math.round((cr?x.a.cr*A.ls/A.cr:x.a.n*A.l)-x.a.ls);D.push({t:'down',w:-g,h:'قلّل الصرف في '+x.k,e:'بياخد '+pct(rsh)+' من '+w+' وبيجيب '+pct(lsh)+' من الـ Leads.'+(lost>0?' لو اتصرف بكفاءة المتوسط كان ممكن يجيب حوالي +'+lost+' Lead.':''),c:ev(x.a.n)})}});
+ const hp=rs.filter(r=>{const q=pm[pk(r)];return q&&r[CK]>=10&&r[LS]===0&&r[PR]>q.p*1.25}).sort((a,b)=>b[CK]-a[CK]),hs=new Set(hp.map(r=>r[ID]));
+ if(hp.length)D.push({t:'fix',w:hp.length,h:hp.length+' إعلان سعره أعلى من نظرائه وجايب Clicks بدون Leads',e:'السعر أعلى بـ25% أو أكتر من متوسط نفس النوع والمنطقة والحالة. أكتر 3: '+hp.slice(0,3).map(r=>r[ID]+' ('+m1(r[PR])+' مقابل '+m1(pm[pk(r)].p)+')').join('، ')+'.',c:'مقارنة بنظرائه'});
+ const cl=rs.filter(r=>r[CK]>=10&&r[LS]===0&&!hs.has(r[ID])).sort((a,b)=>b[CK]-a[CK]);
+ if(cl.length)D.push({t:'fix',w:cl.length/2,h:cl.length+' إعلان Clicks كتير بدون Leads والسعر طبيعي',e:'غالباً المشكلة في الوصف أو رقم التواصل أو الصور. أكتر 3: '+cl.slice(0,3).map(r=>r[ID]+' ('+r[CK]+' Click)').join('، ')+'.',c:'تشخيص'});
+ const lc=rs.filter(r=>{const q=pm[pk(r)];return q&&q.c>0&&r[IM]>=500&&r[CK]/r[IM]<q.c*.5}).sort((a,b)=>b[IM]-a[IM]);
+ if(lc.length)D.push({t:'fix',w:lc.length/2,h:lc.length+' إعلان بيظهر كتير بس الناس مابتضغطش عليه',e:'نسبة الضغط أقل من نص نظرائه. غيّر العنوان أو الصورة الأولى. أكتر 3 ظهوراً: '+lc.slice(0,3).map(r=>r[ID]+' ('+fm(r[IM])+' ظهور)').join('، ')+'.',c:'مقارنة بنظرائه'});
+ const dd=rs.filter(r=>{const g=dAge(r);return g!=null&&g>=14&&r[CK]===0});
+ if(dd.length)D.push({t:'fix',w:dd.length/3,h:dd.length+' إعلان عدى 14 يوم بدون ولا Click',e:'اعمل له تجديد كامل (عنوان وصورة وسعر) أو احذفه ووفّر الكريديت.',c:'دليل قوي'});
+ const H=rs.filter(r=>r[HT]>0),N=rs.filter(r=>!r[HT]);if(H.length>=5&&N.length>=5){const a=agg(H),b=agg(N);D.push({t:'info',w:0,h:'هل Hot بيفرق؟ '+(a.l>b.l*1.3?'أيوه، واضح':'مش واضح'),e:H.length+' إعلان Hot جابوا '+a.l.toFixed(2)+' Lead للإعلان و'+fm(a.im/H.length)+' ظهور، مقابل '+b.l.toFixed(2)+' و'+fm(b.im/N.length)+' للباقي. الـ Hot بيتحط غالباً على إعلانات قوية أصلاً، فالفرق مؤشر مش إثبات.',c:'مؤشر'})}
+ D.forEach(d=>{const m=/^(زوّد إعلانات في|قلّل الصرف في) (.+?) - /.exec(d.h);if(!m)return;const k=Object.keys(MKT.a).find(x=>AL2(x)===m[2]);if(!k||!MKT.a[k][0])return;const rb=MKT.a[k][1]/MKT.a[k][0];d.e+=' السوق كله في '+m[2]+' بيجيب '+rb.toFixed(2)+' رد للإعلان على Bayut.'+(d.t==='down'?(rb<.7?' ✔ السوق نفسه ضعيف، فالقرار مؤكد.':rb>=1?' ⚠️ السوق فيه طلب، يعني المشكلة في إعلاناتنا مش في المنطقة.':''):(rb>=1?' ✔ والسوق فيه طلب كمان.':rb<.7?' ⚠️ بس السوق نفسه ضعيف، فمتزودش كتير.':''))});D.push(...mkDec(rs));const o={up:0,down:1,fix:2,info:3};const k=d=>d.c===MKC&&d.t==='fix'?-1:o[d.t];return D.sort((x,y)=>k(x)-k(y)||y.w-x.w)}
+
+/* ===== تاسكات لكل ماركتير حسب أداء إعلاناتها ===== */
+const TKD={noimp:['🔴','ماظهرش خالص (صفر ظهور)','اتأكد إن الإعلان شغال ومش منتهي، ولو شغال جدّده.','r'],dead:['🔴','عدى 14 يوم بدون ولا Click','جدّده كامل (عنوان + صورة أولى + سعر) أو احذفه ووفّر الكريديت.','r'],noclk:['🟡','ظهر بس محدش داس عليه','غيّر الصورة الأولى والعنوان. اكتب النوع والمنطقة وأهم ميزة في أول العنوان.','a'],price:['🟡','Clicks كتير بدون Leads وسعره أعلى من نظرائه','راجع السعر وقارنه بإعلانات مشابهة في نفس المنطقة.','a'],desc:['🟡','Clicks كتير بدون Leads والسعر طبيعي','راجع الوصف ورقم التواصل والصور.','a'],ctr:['🟡','بيظهر كتير والضغط عليه قليل','غيّر العنوان والصورة الأولى.','a']};
+function mkTasks(rs,pm){const G={noimp:[],dead:[],noclk:[],price:[],desc:[],ctr:[]};
+ rs.filter(mt).forEach(r=>{const g=dAge(r),q=pm[pk(r)];
+  if(r[IM]===0&&g!=null&&g>=7)G.noimp.push(r);
+  else if(g!=null&&g>=14&&r[CK]===0)G.dead.push(r);
+  else if(r[CK]===0)G.noclk.push(r);
+  else if(r[CK]>=10&&r[LS]===0)(q&&r[PR]>q.p*1.25?G.price:G.desc).push(r);
+  else if(q&&q.c>0&&r[IM]>=500&&r[CK]/r[IM]<q.c*.5)G.ctr.push(r)});
+ G.noimp.sort((a,b)=>dAge(b)-dAge(a));G.dead.sort((a,b)=>dAge(b)-dAge(a));G.noclk.sort((a,b)=>b[IM]-a[IM]);G.price.sort((a,b)=>b[CK]-a[CK]);G.desc.sort((a,b)=>b[CK]-a[CK]);G.ctr.sort((a,b)=>b[IM]-a[IM]);return G}
+function tkTable(k,arr,pm){const note=r=>{const q=pm[pk(r)];return k==='price'&&q?'سعره '+m1(r[PR])+' مقابل '+m1(q.p):k==='ctr'&&q?'ضغط '+pct(r[CK]/r[IM])+' مقابل '+pct(q.c):''},cut=arr.slice(0,30);
+ return '<details><summary style="cursor:pointer;color:var(--nv)">الإعلانات ('+arr.length+')</summary><div class="t"><table><tr><th>الإعلان</th><th>المنطقة</th><th>ظهور</th><th>Clicks</th><th>Leads</th><th>ملاحظة</th></tr>'+cut.map(r=>'<tr><td>'+r[ID]+'</td><td>'+esc(AL[r[LOC]]||r[LOC])+' - '+esc(AC[r[CAT]]||r[CAT])+'</td><td>'+fm(r[IM])+'</td><td>'+r[CK]+'</td><td>'+r[LS]+'</td><td>'+note(r)+'</td></tr>').join('')+'</table></div>'+(arr.length>cut.length?'<small style="color:var(--mu)">أول '+cut.length+' بس. الباقي في تبويب تفاصيل.</small>':'')+'</details>'}
+function tkGroups(rs,pm){const G=mkTasks(rs,pm),ks=Object.keys(TKD).filter(k=>G[k].length);
+ return {n:ks.length,tot:ks.reduce((q,k)=>q+G[k].length,0),html:ks.map(k=>{const d=TKD[k];return '<div class="c dc '+d[3]+'"><b>'+d[0]+' '+G[k].length+' إعلان: '+d[1]+'</b><div style="margin:6px 0;color:var(--nv);font-weight:700">👉 '+d[2]+'</div>'+tkTable(k,G[k],pm)+'</div>'}).join('')}}
+function tkTarget(rs){const t=tmStats(rs)[0];if(!t)return '';const ok=t.nw>=TG();return '<div class="c dc '+(ok?'g':'a')+'"><b>'+(ok?'🟢':'🟡')+' هدف النزول الأسبوعي: '+t.nw+' من '+TG()+'</b><div style="margin:6px 0;color:var(--nv);font-weight:700">👉 '+(ok?'حققت الهدف، كمّل.':'فاضل '+(TG()-t.nw)+' إعلان لحد الخميس.')+'</div></div>'}
+function tasksView(rs0){if(!rs0.length)return '';const pm=peers(ROWS.filter(mt)),own=ME.role!=='manager';
+ const note='<small style="color:var(--mu);display:block;margin:2px 0 8px">دي اقتراحات من قواعد على أرقام الإعلان نفسه (ظهور وClicks وLeads والسعر)، مش تشخيص مؤكد. الإعلانات الأحدث من 7 أيام مش داخلة.</small>';
+ if(own){const T=tkGroups(rs0,pm);return '<div class="c"><h2>📝 تاسكاتك دلوقتي</h2>'+note+'</div>'+tkTarget(rs0)+(T.n?T.html:'<div class="c"><div class="e">مفيش إعلانات محتاجة تدخل دلوقتي 👏</div></div>')}
+ const m={};rs0.forEach(r=>(m[r[OW]]=m[r[OW]]||[]).push(r));
+ const L=Object.keys(m).map(o=>({o,T:tkGroups(m[o],pm),tg:tkTarget(m[o])})).sort((a,b)=>b.T.tot-a.T.tot);
+ return '<div class="c"><h2>📝 تاسكات كل ماركتير</h2>'+note+L.map(x=>'<details class="c" style="margin:8px 0"><summary style="cursor:pointer"><b>'+esc(x.o)+'</b> — '+(x.T.tot?x.T.tot+' إعلان محتاج تدخل في '+x.T.n+' نوع تاسك':'مفيش تاسكات 👏')+'</summary>'+x.tg+x.T.html+'</details>').join('')+'</div>'}
+function vDc(){const rs0=mine(),D=decide(rs0),TK=tasksView(rs0);if(!D.length)return TK+'<div class="c"><div class="e">محتاج 10 إعلانات على الأقل عشان تطلع قرارات.</div></div>';const cd=d=>'<div class="c dc '+DT[d.t][2]+'"><b>'+DT[d.t][0]+' '+esc(d.h)+'</b><div style="margin:6px 0;color:var(--nv);font-weight:700">👉 '+actOf(d.h)+'</div><details><summary style="cursor:pointer;color:var(--mu)">ليه؟</summary><p>'+esc(d.e)+' <i>('+esc(d.c)+')</i></p></details></div>';return TK+summ(rs0,D)+D.slice(0,5).map(cd).join('')+(D.length>5?'<details><summary style="cursor:pointer;color:var(--nv);padding:6px">باقي القرارات ('+(D.length-5)+')</summary>'+D.slice(5).map(cd).join('')+'</details>':'')+kwCard(mine())}
+function ansDo(){const D=decide(mine());return D.length?'**أهم القرارات دلوقتي:**'+D.slice(0,6).map(d=>'\n* **'+DT[d.t][1]+': '+d.h+'.** '+d.e).join('')+CAVEAT:'مفيش بيانات كفاية لقرارات.'}
+function ansFair(){const av=agg(fr().filter(mt)).l;return '**مقارنة الماركترز (نفس الباقة، فالمقارنة مباشرة):**'+tmStats(fr()).filter(t=>t.a.n>=5).map(t=>'\n* **'+t.o+':** '+t.a.l.toFixed(2)+' Lead للإعلان'+(t.a.cr?'، '+(t.a.ls/t.a.cr*100).toFixed(1)+' Lead لكل 100 كريديت':'')+' ('+t.a.ls+' Lead من '+t.a.n+' إعلان)'+(why(t,av)?'. '+why(t,av).replace('<br>',''):'')).join('')+CAVEAT}
+const why=(t,av)=>{if(t.nc<15||!(t.ex>0))return '';const ix=t.ac/t.ex,lo=t.a.l<=av*.8,hi=t.a.l>=av*1.15;return lowSig(t)?'<br>أضعف من زمايله حتى على نفس المناطق، يعني الفرق من التنفيذ.':lo&&ix>.8?'<br>متوسطه الخام أقل من الفريق بسبب اختيار المناطق، وبالنسبة لزمايله على نفس المناطق أداؤه مقبول.':ix<=.8?'<br>أقل من زمايله على نفس المناطق، بس الفرق صغير وممكن يكون صدفة.':ix>=1.15?'<br>أقوى من زمايله حتى على نفس المناطق.':hi?'<br>متوسطه عالي بسبب اختيار المناطق مش تنفيذ أقوى.':''};
+function byArea(rows){const m={};rows.forEach(r=>{const a=m[r[LOC]]=m[r[LOC]]||{};(a[r[OW]]=a[r[OW]]||[]).push(r)});return Object.keys(m).map(k=>({k:AL[k]||k,L:Object.keys(m[k]).map(o=>({o,a:agg(m[k][o])})).filter(x=>x.a.n>=5).sort((x,y)=>y.a.l-x.a.l)})).filter(x=>x.L.length>=2).sort((x,y)=>y.L.reduce((q,z)=>q+z.a.n,0)-x.L.reduce((q,z)=>q+z.a.n,0))}
+function ansArea2(){const B=byArea(fr());return B.length?'**مين أحسن في كل منطقة (نفس الباقة والمنطقة، مقارنة مباشرة):**'+B.map(x=>'\n* **'+x.k+':** '+x.L.map(z=>z.o+' '+z.a.l.toFixed(2)+' ('+z.a.n+' إعلان)').join(' مقابل ')).join('')+CAVEAT:'مفيش منطقة فيها ماركتيرين عندهم 5 إعلانات أو أكتر.'}
+
+let UF={},UFD='';
+async function classify(files){for(const f of files){try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array',sheetRows:40}),H=new Set();wb.SheetNames.forEach(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}).forEach(r=>r.forEach(c=>H.add(String(c).trim()))));const k=H.has('Action Performed')?'cr':H.has('Impressions')?'ins':H.has('Product Applied')?'act':null;if(k){UF[k]=f;if(k==='ins')UFD=new Date(f.lastModified-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}}catch(e){}}render()}
+
+let sub='ls';const MAINQ=['أعمل إيه دلوقتي؟','احنا عاملين إيه الشهر ده؟','أنهي منطقة بتجيبلي أكتر؟','إيه أحسن إعلاناتي؟','مقارنة الماركترز','ترتيب الفريق','إحنا عاملين إزاي مقارنة بالسوق؟','الناس بتدور على إيه؟'],qb=a=>a.map(x=>'<button data-q="'+x[0]+'">'+x[0]+'</button>').join('');
+function wkMine(t){if(!t)return '';const HP=ROWS.some(r=>r[PB]>0);return '<div class="c"><h2>📈 Leads الأسبوع ده</h2><div class="tn"><div><b>'+t.nwl+'</b><span>Leads إعلانات نزلت جديد ('+t.nw+')</span></div>'+(HP?'<div><b>'+t.rl+'</b><span>Leads إعلانات اتجددت ('+t.rn+')</span></div><div><b>'+(t.nwl+t.rl)+'</b><span>الإجمالي</span></div>':'')+'</div><small style="color:var(--mu)">دي Leads الإعلانات اللي نزلت من أول السبت أو اتجددت آخر 7 أيام، من داتا آخر 30 يوم، وغالباً ناقصة لأن Bayut بتتأخر في التحديث.</small></div>'}
+function vHm(){const rs=mine(),T0=rs.length?tmStats(rs)[0]:null,n7=T0?T0.nw:0,pc=Math.min(100,Math.round(n7/TG()*100));if(!rs.length)return '<div class="c"><div class="e">لسه مفيش إعلانات ليك.</div></div>';const a=agg(rs),D=decide(rs).filter(d=>d.t!=='info').slice(0,3),b=rs.filter(r=>r[LS]>0).sort((x,y)=>y[LS]-x[LS])[0];
+return '<div class="k"><div><b>'+a.n+'</b><span>إعلاناتك</span></div><div><b>'+a.ls+'</b><span>Leads</span></div><div><b>'+n7+'/'+TG()+'</b><span>نزلت / الهدف</span></div></div><div class="c"><h2>📅 هدف الأسبوع</h2><div class="bar"><i style="width:'+pc+'%"></i></div><p style="margin:8px 0 0">'+(n7>=TG()?'🎉 حققت هدف الأسبوع، كمّل!':'فاضل '+(TG()-n7)+' إعلان لحد هدف الأسبوع ('+TG()+').')+'</p><small style="color:var(--mu)">من أول السبت لحد تاريخ آخر تحديث.</small></div>'+wkMine(T0)+'<div class="c"><h2>🎯 اعمل إيه دلوقتي</h2>'+(D.length?D.map(d=>'<p style="margin:8px 0"><b>'+DT[d.t][0]+' '+esc(d.h)+'</b><br><small style="color:var(--nv)">👉 '+actOf(d.h)+'</small></p>').join('')+'<small style="color:var(--mu)">التفاصيل في تبويب "اعمل إيه"</small>':'<div class="e">كله تمام دلوقتي 👏</div>')+'</div>'+(b?'<div class="c"><h2>⭐ أحسن إعلان عندك</h2><p style="margin:0">إعلان '+b[ID]+' في '+esc(AL[b[LOC]]||b[LOC])+' جاب <b>'+b[LS]+'</b> Leads</p></div>':'')}
+function vDt(){return '<div class="sub row" style="margin-bottom:10px">'+[['ls','الإعلانات'],['me','ملخص'],['tr','التطور']].map(x=>'<button class="btn '+(sub===x[0]?'':'ghost')+'" data-s="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+(sub==='tr'?vTr():sub==='me'?vMe():vLs())}
+const MKT={"m":"أكتوبر 2026","kw":"نوفمبر 2026","c":{"Nasr City|Apartment|Ready":[804,4838],"Nasr City|Apartment|Off Plan":[88,158],"Nasr City|Retail|Ready":[37,97],"New Cairo|Apartment|Ready":[15073,17321],"New Cairo|Apartment|Off Plan":[4710,3115],"New Cairo|Retail|Ready":[426,498],"New Cairo|Retail|Off Plan":[90,25],"New Cairo|Office|Ready":[525,83],"New Cairo|Office|Off Plan":[260,28],"New Cairo|Clinic|Ready":[130,73],"New Cairo|Clinic|Off Plan":[76,35],"New Cairo|Villa|Ready":[4838,4937],"New Cairo|Villa|Off Plan":[996,270],"New Cairo|Duplex|Ready":[982,859],"New Cairo|Duplex|Off Plan":[327,139],"New Cairo|Townhouse|Ready":[1898,711],"New Cairo|Townhouse|Off Plan":[457,209],"Obour City|Apartment|Ready":[474,1183],"Obour City|Apartment|Off Plan":[70,103],"Obour City|Retail|Ready":[33,3],"Obour City|Retail|Off Plan":[32,8],"Obour City|Villa|Ready":[67,217],"Obour City|Duplex|Ready":[47,13],"Shorouk City|Apartment|Ready":[2070,4029],"Shorouk City|Apartment|Off Plan":[546,222],"Shorouk City|Retail|Ready":[54,57],"Shorouk City|Retail|Off Plan":[64,8],"Shorouk City|Clinic|Ready":[22,1],"Shorouk City|Clinic|Off Plan":[55,20],"Shorouk City|Villa|Ready":[768,1171],"Shorouk City|Villa|Off Plan":[162,59],"Shorouk City|Duplex|Ready":[215,77],"Shorouk City|Townhouse|Ready":[464,145],"Shorouk City|Townhouse|Off Plan":[56,6],"New Capital City|Apartment|Ready":[2449,2428],"New Capital City|Apartment|Off Plan":[1545,422],"New Capital City|Retail|Ready":[36,20],"New Capital City|Retail|Off Plan":[86,17],"New Capital City|Office|Ready":[76,14],"New Capital City|Office|Off Plan":[102,35],"New Capital City|Villa|Ready":[581,276],"New Capital City|Villa|Off Plan":[179,116],"New Capital City|Duplex|Ready":[82,15],"New Capital City|Duplex|Off Plan":[364,62],"New Capital City|Townhouse|Ready":[340,72],"New Capital City|Townhouse|Off Plan":[132,91],"Sheikh Zayed|Apartment|Ready":[3577,4375],"Sheikh Zayed|Apartment|Off Plan":[2597,477],"Sheikh Zayed|Retail|Ready":[114,55],"Sheikh Zayed|Retail|Off Plan":[160,57],"Sheikh Zayed|Office|Ready":[169,37],"Sheikh Zayed|Office|Off Plan":[208,17],"Sheikh Zayed|Clinic|Ready":[100,25],"Sheikh Zayed|Clinic|Off Plan":[169,20],"Sheikh Zayed|Villa|Ready":[1694,984],"Sheikh Zayed|Villa|Off Plan":[700,178],"Sheikh Zayed|Duplex|Ready":[191,97],"Sheikh Zayed|Duplex|Off Plan":[101,17],"Sheikh Zayed|Townhouse|Ready":[689,184],"Sheikh Zayed|Townhouse|Off Plan":[364,52],"Badr City|Apartment|Ready":[305,769],"Badr City|Apartment|Off Plan":[98,144],"Badr City|Duplex|Ready":[26,58],"Zahraa Al Maadi|Apartment|Ready":[377,1304],"Zahraa Al Maadi|Apartment|Off Plan":[182,251],"Zahraa Al Maadi|Retail|Off Plan":[24,11],"Ain Sukhna|Apartment|Ready":[46,28],"Ain Sukhna|Villa|Ready":[178,75],"Ain Sukhna|Villa|Off Plan":[59,10],"Ain Sukhna|Duplex|Ready":[27,0],"Ain Sukhna|Townhouse|Ready":[59,17],"Mostakbal City|Apartment|Ready":[1787,856],"Mostakbal City|Apartment|Off Plan":[1329,363],"Mostakbal City|Villa|Ready":[665,484],"Mostakbal City|Villa|Off Plan":[480,89],"Mostakbal City|Duplex|Ready":[187,49],"Mostakbal City|Duplex|Off Plan":[82,22],"Mostakbal City|Townhouse|Ready":[255,94],"Mostakbal City|Townhouse|Off Plan":[274,39],"Sheraton|Apartment|Ready":[505,980],"Sheraton|Apartment|Off Plan":[69,26],"Sheraton|Office|Ready":[22,10],"Sheraton|Duplex|Ready":[56,35],"Heliopolis|Apartment|Ready":[411,1404],"Heliopolis|Apartment|Off Plan":[50,27],"Heliopolis|Retail|Ready":[67,64],"Heliopolis|Office|Ready":[27,21],"Heliopolis|Duplex|Ready":[22,19],"Maadi|Apartment|Ready":[282,1393],"Maadi|Retail|Off Plan":[135,1],"Maadi|Clinic|Off Plan":[68,0],"Katameya|Apartment|Ready":[430,576],"Katameya|Apartment|Off Plan":[429,47],"Katameya|Villa|Ready":[112,117],"Katameya|Townhouse|Ready":[21,13],"6th of October|Apartment|Ready":[2951,6035],"6th of October|Apartment|Off Plan":[2020,726],"6th of October|Retail|Ready":[107,35],"6th of October|Retail|Off Plan":[281,44],"6th of October|Office|Ready":[69,27],"6th of October|Office|Off Plan":[183,20],"6th of October|Clinic|Ready":[114,8],"6th of October|Clinic|Off Plan":[172,8],"6th of October|Villa|Ready":[1445,1108],"6th of October|Villa|Off Plan":[416,181],"6th of October|Duplex|Ready":[148,94],"6th of October|Duplex|Off Plan":[93,19],"6th of October|Townhouse|Ready":[733,398],"6th of October|Townhouse|Off Plan":[335,60]},"a":{"Nasr City":[1019,5191,1106,9108],"New Cairo":[35707,29723,35529,40621],"Obour City":[905,1908,844,3262],"Shorouk City":[4887,6096,4906,7712],"New Capital City":[6365,3705,6401,3742],"Sheikh Zayed":[12229,7045,12170,8379],"Badr City":[669,1291,509,1981],"Zahraa Al Maadi":[661,1633,677,1926],"Ain Sukhna":[2507,1534,557,237],"Mostakbal City":[5361,2030,5353,2340],"Sheraton":[740,1095,745,1118],"Heliopolis":[750,1607,764,3421],"Maadi":[681,1527,712,2091],"Katameya":[1169,863,1140,1221],"6th of October":[10787,9443,10478,9492]},"k":{"New Cairo":[["البنفسج",170,"p"],["الاندلس",144,"p"],["النرجس",135,"p"],["من المالك",121,"o"],["الياسمين",95,"p"],["التجمع الخامس",94,"a"],["اللوتس",91,"p"],["الرحاب",91,"p"],["التجمع الاول",80,"p"],["owner",78,"o"],["شقق للبيع",68,"t"],["مدينتي",67,"a"],["ستوديو",63,"t"],["جنوب الاكاديمية",48,"p"],["mivida",45,"p"],["بيت الوطن",44,"p"],["دار مصر الاندلس",42,"p"],["القرنفل",42,"p"],["المالك",41,"o"],["taj city",39,"p"]],"Sheikh Zayed":[["الشيخ زايد",65,"a"],["من المالك",56,"o"],["حدائق الاهرام",34,"p"],["المالك",34,"o"],["owner",29,"o"],["الخمائل",28,"p"],["شقق للبيع",22,"t"],["ديونز",18,"p"],["الشيخ زايد الحي السابع",17,"p"],["zed",16,"p"],["الخمايل",15,"p"],["زايد هايتس",13,"p"],["village west",13,"t"],["فيلا",12,"t"],["جنة زايد",12,"p"],["مكتب",12,"t"],["التاسع",11,"p"],["villa",11,"t"],["رويال ميدوز",10,"p"],["دار مصر",10,"p"]],"6th of October":[["شقق للبيع",35,"t"],["فيلا للبيع",28,"t"],["الشيخ زايد",27,"a"],["محل",26,"t"],["غرب سوميد",25,"p"],["دجلة بالمز",24,"p"],["شقق",23,"t"],["6 اكتوبر",19,"a"],["الفردوس 6 أكتوبر",18,"p"],["تاج سيتي",18,"p"],["التوسعات الشمالية",17,"p"],["تمويل عقاري",17,"p"],["التجمع الثالث",16,"p"],["من المالك",15,"o"],["هرم سيتي",15,"p"],["حدائق اكتوبر",13,"a"],["محل للبيع",13,"t"],["دريم لاند",12,"p"],["الحي 11",12,"p"],["مخزن",12,"p"]],"Hadayek October":[["حدائق اكتوبر",29,"a"],["دجله جاردنز",19,"p"],["ابني بيتك",18,"p"],["حدائق الاهرام",17,"p"],["شقق للبيع",13,"t"],["italian square",11,"p"],["b8",10,"p"],["حدايق اكتوبر",9,"p"],["محل للبيع",9,"t"],["beta greens",9,"p"],["جرين تاون",8,"t"],["ايزولا",8,"p"],["صن كابيتال",8,"p"],["التجمع الخامس",8,"a"],["اكتوبر",8,"a"],["ماونتن فيو اكتوبر بارك",7,"p"]],"Madinaty":[["مدينتي",47,"a"],["المالك",41,"o"],["فيلا",26,"t"],["owner",24,"o"],["b10",24,"p"],["الرحاب",22,"p"],["b11",16,"p"],["من المالك",15,"o"],["مدينتي فيلا",15,"t"],["مالك",14,"o"],["شقق للبيع",11,"t"],["b12",11,"p"],["بريفادو",11,"p"],["سيليا",11,"p"],["b14",11,"p"],["madinaty مدينتي",10,"p"],["mac",10,"p"]],"Obour City":[["العبور الجديدة",42,"a"],["العبور",38,"a"],["شقق للبيع",13,"t"],["دار مصر العبور",13,"p"],["الحي الترفيهي",12,"p"],["obour city",10,"a"],["محل",8,"t"],["العبور الحي التاسع",8,"p"],["دار مصر",8,"p"],["تمويل عقاري",7,"p"],["شقق",7,"t"],["جولف سيتي العبور",6,"p"],["مزرعة",6,"p"],["حي المجد",6,"p"],["منزل للبيع",6,"t"],["العبور شقق للبيع",5,"t"],["روف",5,"p"],["شقق 3 غرفه نوم",5,"t"],["الحي الخامس",5,"p"],["الحي التاسع العبور",5,"p"]],"Shorouk City":[["الشروق",65,"a"],["شقق للبيع",22,"t"],["وصال",21,"p"],["سكن مصر الشروق",18,"p"],["shorouk",15,"a"],["باتيو",14,"p"],["مغسلة سيارات",14,"p"],["مدينه الشروق",13,"a"],["دار مصر الشروق",12,"p"],["المعادي فيو الشروق",11,"p"],["سكن مصر",10,"p"],["التجمع",9,"a"],["شقق في حدائق أكتوبر",9,"t"],["دار مصر",9,"p"],["شقة",9,"t"],["شقق 90 متر",7,"t"]],"Badr City":[["بدر",23,"a"],["مخازن للبيع",19,"t"],["مدينة بدر",19,"a"],["الشروق",14,"a"],["مكرم عبيد",11,"p"],["شقق للبيع",9,"t"],["اراضي",5,"p"],["الحي المتميز",5,"p"],["مباني اراضي سكنية",5,"p"],["الحي المتميز بدر",5,"p"]],"New Capital City":[["شقق للبيع",54,"t"],["العاصمه الاداريه",14,"a"],["المقصد",14,"p"],["سيليا",12,"p"],["cairo gate",10,"p"],["التوسعات الشمالية",8,"p"],["المستقبل سيتي",6,"p"],["الريف الأوروبي",6,"p"],["r3",5,"p"],["دار مصر الاندلس",5,"p"],["sodic villette",4,"p"]],"Nasr City":[["مدينة نصر",66,"a"],["شقق للبيع",42,"t"],["شقق",30,"t"],["محلات للبيع",17,"t"],["تاج سيتي",12,"p"],["محل",12,"t"],["مصر الجديدة",10,"p"],["زهراء مدينة نصر",10,"p"],["التجمع الثالث",10,"p"],["جايد",10,"p"],["عباس العقاد",9,"p"]],"North Coast":[["مارينا",18,"p"],["noor",16,"p"],["مراسي",12,"p"],["مراقيا",12,"p"],["شاليه في مارينا",11,"t"],["marrasi",10,"p"],["الساحل الشمالي",10,"a"],["الشروق",9,"a"],["gaia",8,"p"],["بورتو جولف مارينا",8,"p"],["solare",7,"p"],["جايا",7,"p"],["بورتو السخنة",6,"p"],["amwaj",6,"p"],["قريه الشروق",6,"p"],["هاسيندا باي",6,"p"],["مارينا ٤",6,"p"],["الجونة",6,"p"],["شاليهات 2 غرفه نوم",6,"t"],["شاليهات للبيع",5,"t"]],"Ain Sukhna":[["بورتو السخنة",13,"p"],["بالميرا",12,"p"],["العين السخنة",11,"a"],["اميجو",10,"p"],["المنال",7,"p"],["لافيستا",6,"p"],["بلومار",5,"p"],["شاليه",4,"t"],["للبيع في  ليتل ڤينيس العين السخنه",4,"t"],["ستيلا دي ماري",4,"p"],["اكواريوس العين السخنة",4,"p"],["aroma",4,"p"],["ein bay",4,"p"],["ain sokhna",3,"p"],["stella di mare 2",3,"p"],["la vista 1",3,"p"],["sokhna",3,"p"],["ازها السخنه",3,"p"],["لاسيرينا",3,"p"],["السخنه",3,"a"]],"Hurghada":[["شقق للبيع",17,"t"],["الغردقة",17,"a"],["ارض",10,"t"],["سفاجا",5,"p"],["الكوثر",5,"p"]],"Downtown Cairo":[["محلات",19,"t"],["سوبر ماركت",7,"t"],["عقد اخضر",6,"p"],["امتداد مايو",5,"p"],["وسط البلد .القاهرة",4,"p"],["عياده",4,"t"],["الجيزه",3,"p"],["شقق",2,"t"],["وسط البلد",2,"a"],["وسط البلد شارع شامبليون",2,"p"],["o",2,"p"]],"Mokattam":[["الهضبه الوسطى",45,"p"],["المقطم",18,"a"],["roof",15,"t"],["ارض زراعيه للبيع",10,"t"],["جولدن جيتس",9,"p"],["شقق للبيع",9,"t"],["شقة",7,"t"]],"Maadi":[["المعادي",51,"a"],["زهراء المعادى",39,"p"],["maadi",25,"a"],["الزمالك",19,"o"],["دجلة المعادي",14,"p"],["شقق للبيع",13,"t"],["سكن",12,"p"],["سرايات المعادي",10,"p"],["بالم سيتي",7,"p"],["شقه",6,"t"],["المقطم",6,"a"],["بافاريا تاون",6,"t"],["شقق صقر قريش المعادي",5,"t"]]}};
+const AL2=x=>AL[x]||({'Heliopolis':'مصر الجديدة','Maadi':'المعادي','Badr City':'بدر','Zahraa Al Maadi':'زهراء المعادي'}[x])||x,MKC='مقارنة بالسوق ('+MKT.m+')';
+function mkCells(rs){const g={};rs.forEach(r=>{const k=r[LOC]+'|'+r[CAT]+'|'+r[ST];(g[k]=g[k]||[]).push(r)});const o=[];Object.keys(g).forEach(k=>{const x=MKT.c[k],a=agg(g[k]);if(x&&x[0]>=30&&a.n>=8)o.push({a,l:a.l,m:x[1]/x[0],n:a.n,t:k.split('|'),rs:g[k]})});return o}
+const mkLb=x=>(AC[x.t[1]]||x.t[1])+' '+AL2(x.t[0])+' - '+x.t[2];
+function mkOpp(rs){const cn={};rs.forEach(r=>cn[r[LOC]]=(cn[r[LOC]]||0)+1);return Object.keys(MKT.a).map(k=>{const v=MKT.a[k];return {k,rb:v[0]?v[1]/v[0]:0,rd:v[2]?v[3]/v[2]:0,n:cn[k]||0,sh:(cn[k]||0)/(rs.length||1),sup:v[0]}}).filter(x=>x.sup>=300&&Math.min(x.rb,x.rd)>=1.4&&x.sh<.08).sort((a,b)=>Math.min(b.rb,b.rd)-Math.min(a.rb,a.rd)).slice(0,3)}
+function mkDec(rs){const D=[];mkCells(rs).forEach(x=>{if(x.m>=.3&&x.l<=x.m*.5)D.push({t:'fix',w:.5*(1-x.l/x.m),h:'أداء '+mkLb(x)+' أقل من السوق',e:'بنجيب '+x.l.toFixed(2)+' Lead للإعلان مقابل '+x.m.toFixed(2)+' متوسط السوق ('+pct(x.l/x.m)+' منه). فيه طلب في المنطقة، فالمشكلة في الإعلان نفسه: العنوان والصور والسعر. لو وصلنا لمتوسط السوق نكسب حوالي +'+Math.round((x.m-x.l)*x.n)+' Lead في الشهر. ابدأ بإعلانات: '+x.rs.slice().sort((p,q)=>q[IM]-p[IM]).slice(0,3).map(r=>r[ID]).join('، ')+'.',c:MKC});else if(x.m<.25&&x.n>=15)D.push({t:'down',w:.3,h:'السوق ضعيف في '+mkLb(x),e:'متوسط السوق '+x.m.toFixed(2)+' Lead للإعلان بس، ولينا '+x.n+' إعلان هنا. قلّل المجهود وحوّله لمنطقة أنشط.',c:MKC});else if(x.l>=x.m*1.2&&x.l>=.5)D.push({t:'up',w:.1,h:'إحنا أحسن من السوق في '+mkLb(x),e:'بنجيب '+x.l.toFixed(2)+' Lead للإعلان مقابل '+x.m.toFixed(2)+' متوسط السوق. كمّل وزوّد إعلانات.',c:MKC})});
+ mkOpp(rs).forEach(x=>D.push({t:'up',w:.35,h:'فرصة سوق: '+AL2(x.k),e:'الطلب أعلى من المعروض: كل إعلان في السوق بيجيب '+x.rb.toFixed(1)+' رد على Bayut و'+x.rd.toFixed(1)+' على Dubizzle، وعندنا '+x.n+' إعلان بس.',c:MKC}));return D}
+function kwTop(rs){const cn={};rs.forEach(r=>cn[r[LOC]]=(cn[r[LOC]]||0)+1);return Object.keys(cn).filter(k=>MKT.k[k]).sort((a,b)=>cn[b]-cn[a]).slice(0,3)}
+function kwCard(rs){const a=kwTop(rs);return a.length?'<div class="c"><h2>🔎 الناس بتدور على إيه</h2>'+a.map(k=>'<p style="margin:8px 0"><b>'+AL2(k)+':</b> '+MKT.k[k].slice(0,6).map(x=>'<span class="p" style="background:#eef0fb">'+esc(x[0])+'</span>').join('')+'</p>').join('')+'<small style="color:var(--mu)">كلمات بحث '+MKT.kw+'. استخدمها في عنوان ووصف الإعلان.</small></div>':''}
+function ansMkt(){const c=mkCells(mine()).sort((a,b)=>b.n-a.n);return c.length?'**إحنا مقابل متوسط السوق (Leads للإعلان، '+MKT.m+'):**'+c.map(x=>'\n* **'+mkLb(x)+':** إحنا '+x.l.toFixed(2)+' والسوق '+x.m.toFixed(2)+' ('+x.n+' إعلان)').join('')+'\n\nلو إحنا أقل بكتير من السوق في منطقة فيها طلب، فالمشكلة في الإعلان مش في المنطقة.'+CAVEAT:'مفيش مجموعة فيها 8 إعلانات أو أكتر وليها بيانات سوق.'}
+function ansOpp(){const o=mkOpp(mine());return o.length?'**أماكن الطلب فيها أعلى من المعروض:**'+o.map(x=>'\n* **'+AL2(x.k)+':** السوق بيجيب '+x.rb.toFixed(1)+' رد للإعلان على Bayut و'+x.rd.toFixed(1)+' على Dubizzle، وعندنا '+x.n+' إعلان بس.').join('')+CAVEAT:'مفيش فرص واضحة دلوقتي.'}
+function ansKw(){const a=kwTop(mine());return a.length?'**الكلمات الأكتر بحثاً ('+MKT.kw+'):**'+a.map(k=>'\n* **'+AL2(k)+':** '+MKT.k[k].slice(0,8).map(x=>x[0]+' ('+x[1]+')').join('، ')).join('')+'\n\nحط الكلمات اللي بتناسب وحدتك في العنوان والوصف.':'مفيش كلمات بحث للمناطق دي.'}
+
+const A2=x=>({'Madinaty':'مدينتي','Hadayek October':'حدائق أكتوبر','North Coast':'الساحل الشمالي','Hurghada':'الغردقة','Downtown Cairo':'وسط البلد','Mokattam':'المقطم','6th of October':'6 أكتوبر','Sheikh Zayed':'الشيخ زايد'}[x])||AL2(x),TY2={Apartment:['شقة',1],Villa:['فيلا',1],Duplex:['دوبلكس',0],Townhouse:['تاون هاوس',0],Retail:['محل',0],Office:['مكتب إداري',0],Clinic:['عيادة',1],Pharmacy:['صيدلية',1]},FT=['ناصية','رووف','حديقة خاصة','فيو مفتوح','على شارع رئيسي','تقسيط','استلام فوري','جراج','قريبة من الخدمات'],nzj=t=>String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+let AD={t:'Apartment',a:'',st:'Ready',pj:'',sz:'',bd:'',pr:'',fn:'',ft:[],out:null};
+function rdAd(){document.querySelectorAll('.af').forEach(e=>{if(e.type!=='checkbox')AD[e.dataset.f]=e.value.trim()});AD.ft=[...document.querySelectorAll('.af[type=checkbox]:checked')].map(e=>e.value)}
+function genAd(){const d=AD,tn=TY2[d.t][0],f=TY2[d.t][1],ar=A2(d.a),rd=d.st==='Ready',adj=rd?(f?'جاهزة للاستلام':'جاهز للاستلام'):'تحت الإنشاء',sz=d.sz?d.sz+' م²':'',res=['Apartment','Villa','Duplex','Townhouse'].includes(d.t),bd=d.bd&&res?d.bd+' غرف نوم':'',pr=d.pr?fm(+d.pr):'',ft=d.ft,wh=(d.pj?d.pj+' - ':'')+ar;
+const T=[tn+' للبيع في '+wh+(sz?' - '+sz:'')+(bd?' - '+bd:''),tn+' '+adj+(sz?' '+sz:'')+' في '+wh+(pr?' بسعر '+pr+' جنيه':''),tn+' للبيع '+(ft[0]?ft[0]+' ':'')+'في '+(d.pj||ar)+(d.fn?' - تشطيب '+d.fn:'')],L=['للبيع '+tn+' '+adj+' في '+wh+(sz?'، مساحة '+sz:'')+(bd?'، '+bd:'')+(d.fn?'، تشطيب '+d.fn:'')+'.'];
+if(ft.length)L.push('المميزات:\n'+ft.map(x=>'✔ '+x).join('\n'));if(pr)L.push('السعر: '+pr+' جنيه.');L.push('للتواصل والمعاينة اتصل بنا الآن.');const desc=L.join('\n\n'),all=nzj(T.join(' ')+' '+desc);
+return {titles:T,desc,short:T[0]+(pr?' | '+pr+' جنيه':''),used:(MKT.k[d.a]||[]).filter(x=>all.includes(nzj(x[0])))}}
+const SHOW_WRITER=false;let KA='';
+function vWr(){if(!AD.a)AD.a=kwTop(mine())[0]||'New Cairo';const d=AD,K=MKT.k[d.a]||[],U=d.out?d.out.used.map(x=>x[0]):[],op=(v,l,c)=>'<option value="'+esc(v)+'"'+(c===v?' selected':'')+'>'+esc(l)+'</option>',inp=(f,l)=>'<label>'+l+'<input class="af" data-f="'+f+'" type="number" value="'+esc(d[f])+'" style="width:120px"></label>',ex=d.st!=='Ready'||d.bd||d.fn||d.ft.length,
+grp=(k,l)=>{const a=K.filter(x=>x[2]===k);return a.length?'<p style="margin:8px 0"><b>'+l+':</b> '+a.map(x=>'<span class="p kw'+(U.includes(x[0])?' g':'')+'" data-w="'+(k==='p'?esc(x[0]):'')+'">'+esc(x[0])+(U.includes(x[0])?' ✅':'')+'</span>').join('')+'</p>':''};
+let h='<div class="c"><h2>✍️ اكتب إعلان</h2><div class="row"><label>النوع<select class="af" data-f="t">'+Object.keys(TY2).map(k=>op(k,TY2[k][0],d.t)).join('')+'</select></label><label>المنطقة<select class="af" data-f="a">'+Object.keys(MKT.k).map(k=>op(k,A2(k),d.a)).join('')+'</select></label></div><div class="row"><label>المشروع / الكمباوند<input class="af" data-f="pj" list="pjl" value="'+esc(d.pj)+'" placeholder="اختياري" style="width:160px"></label><datalist id="pjl">'+K.filter(x=>x[2]==='p').map(x=>'<option value="'+esc(x[0])+'">').join('')+'</datalist>'+inp('sz','المساحة (م²)')+inp('pr','السعر (جنيه)')+'</div><details'+(ex?' open':'')+' style="margin:6px 0 12px"><summary style="cursor:pointer;color:var(--nv)">➕ إضافات (الحالة، الغرف، التشطيب، المميزات)</summary><div class="row" style="margin-top:8px"><label>الحالة<select class="af" data-f="st">'+op('Ready','جاهز',d.st)+op('Off Plan','تحت الإنشاء',d.st)+'</select></label>'+inp('bd','غرف النوم')+'<label>التشطيب<select class="af" data-f="fn">'+['','سوبر لوكس','لوكس','نص تشطيب','على الطوب'].map(x=>op(x,x||'—',d.fn)).join('')+'</select></label></div><div class="row" style="align-items:center">'+FT.map(x=>'<label style="flex-direction:row;gap:4px;align-items:center"><input class="af" type="checkbox" value="'+x+'"'+(d.ft.includes(x)?' checked':'')+'>'+x+'</label>').join('')+'</div></details><button class="btn" id="gen">✨ اكتبلي الإعلان</button></div>';
+if(d.out){const o=d.out;h+='<div class="c"><h2>📝 العناوين</h2>'+o.titles.map((t,i)=>'<div class="row" style="margin:6px 0;align-items:center"><div style="flex:1">'+esc(t)+' <small style="color:var(--mu)">('+t.length+' حرف)</small></div><button class="btn ghost cpy" data-k="t'+i+'">نسخ</button></div>').join('')+'</div><div class="c"><h2>📄 الوصف</h2><div style="white-space:pre-wrap;line-height:1.9">'+esc(o.desc)+'</div><div class="row" style="margin-top:10px"><button class="btn ghost cpy" data-k="d">نسخ الوصف</button><button class="btn ghost cpy" data-k="s">نسخة قصيرة</button></div><small style="color:var(--mu)">راجع البيانات قبل النشر، الكتابة مبنية على اللي دخلته بس.</small></div>'}
+return h+'<details class="c"'+(d.out?' open':'')+'><summary style="cursor:pointer;font-weight:700">🔎 كلمات '+A2(d.a)+' المطلوبة</summary>'+grp('p','📍 مشاريع وأماكن (اضغط لاختيار المشروع)')+grp('t','🏠 أنواع الوحدات')+grp('o','⚠️ "المالك"')+'<small style="color:var(--mu)">✅ يعني موجودة في إعلانك. ماتستخدمش "من المالك" إلا لو الوحدة فعلاً من المالك مباشرة.</small></details>'}
+function vKw(){if(!KA)KA=kwTop(mine())[0]||'New Cairo';const K=MKT.k[KA]||[],g=(k,l,n)=>{const a=K.filter(x=>x[2]===k);return a.length?'<div class="c"><h2>'+l+'</h2>'+(n?'<p style="margin:0 0 8px;color:var(--rd)">'+n+'</p>':'')+a.map(x=>'<span class="p kw0">'+esc(x[0])+'</span>').join('')+'</div>':''};
+return '<div class="c"><h2>🔎 الكلمات الأكتر بحثاً</h2><div class="row"><label>المنطقة<select id="kwa">'+Object.keys(MKT.k).map(k=>'<option value="'+esc(k)+'"'+(k===KA?' selected':'')+'>'+esc(A2(k))+'</option>').join('')+'</select></label></div><small style="color:var(--mu)">كلمات الناس على المنصة في '+A2(KA)+' ('+MKT.kw+')، من السوق كله مش من إعلاناتنا. الأكتر بحثاً الأول. استخدم اللي يناسب وحدتك في العنوان والوصف.</small></div>'+g('p','📍 مشاريع وأماكن')+g('t','🏠 أنواع الوحدات')+g('o','⚠️ "من المالك"','استخدمها بس لو الوحدة فعلاً من المالك مباشرة.')}
+function actOf(h){const R=[['سعره أعلى','راجع السعر وقارنه بإعلانات مشابهة'],['Clicks كتير','راجع الوصف ورقم التواصل والصور'],['مابتضغطش','غيّر العنوان والصورة الأولى'],['عدى 14 يوم','جدّد الإعلان أو احذفه'],['أقل من السوق','حسّن العنوان والصور والسعر'],['السوق ضعيف','قلّل الإعلانات هنا وانقل المجهود'],['فرصة سوق','زوّد إعلانات في المنطقة دي'],['أحسن من السوق','كمّل بنفس الأسلوب وزوّد'],['زوّد','زوّد إعلانات في المجموعة دي'],['قلّل','قلّل الصرف هنا'],['Hot','قارن قبل ما تصرف على Hot']],r=R.find(x=>h.includes(x[0]));return r?r[1]:'راجعها'}
+function summ(rs,D){const bad=D.find(d=>d.t==='down'||d.t==='fix'),good=D.find(d=>d.t==='up'),g=mkCells(rs.filter(r=>{const a=dAge(r);return a==null||a>=7})).filter(x=>x.l<x.m).reduce((q,x)=>q+(x.m-x.l)*x.n,0);return '<div class="c" style="background:linear-gradient(135deg,#eef0fb,#e0f2fe)"><h2>📌 الخلاصة</h2>'+(bad?'<p style="margin:6px 0">🔴 <b>أهم مشكلة:</b> '+esc(bad.h)+'</p>':'')+(good?'<p style="margin:6px 0">🟢 <b>أهم فرصة:</b> '+esc(good.h)+'</p>':'')+(g>=5?'<p style="margin:6px 0">📈 الفرق بين إعلاناتنا ومتوسط السوق في المجموعات الأقل منه حوالي <b>+'+Math.round(g)+' Lead</b> في الشهر. ده أقصى مكسب ممكن مش ضمان.</p>':'')+'<small style="color:var(--mu)">الإعلانات الأحدث من 7 أيام مش محسوبة لأنها لسه ماخدتش فرصتها.</small></div>'}
+const mt=r=>{const g=dAge(r);return g==null||g>=7};
+let TGV=0;
+const QS=[['أعمل إيه دلوقتي؟',ansDo],['إحنا عاملين إزاي مقارنة بالسوق؟',ansMkt],['الناس بتدور على إيه؟',ansKw],['فين فرص السوق؟',ansOpp],['مقارنة الماركترز',ansFair,1],['مين أحسن في كل منطقة؟',ansArea2,1],['احنا عاملين إيه الشهر ده؟',ansMonth],['أعدّل على إيه في إعلاناتي؟',ansFix],['إعلاناتي اتحسنت ولا لأ؟',ansBetter],['إيه أحسن إعلاناتي؟',ansBest],['أحط Hot على أنهي إعلانات؟',ansHot],['أنزل إعلانات جديدة على إيه؟',ansPost],['إعلاناتي الجديدة عاملة إيه؟',ansNew],['صرفت كام كريديت؟',ansCredits],['أنهي منطقة بتجيبلي أكتر؟',ansArea],['ترتيب الفريق',ansTeam,1],['تنبيهات الفريق',ansAlert,1],['نزلوا كام إعلان؟',ansPosted],['تكلفة الـ Lead بالكريديت',ansCpl],['أنهي سعر بيجيب Leads؟',ansPrice],['أنهي نوع عقار أحسن؟',ansCat],['Ready ولا Off Plan؟',ansReady],['الصور بتفرق؟',ansImgs],['إعلانات محتاجة قرار',ansDead],['ازاي أقرا الأرقام دي؟',ansHelp]];
+const LOCALQ={};QS.forEach(x=>LOCALQ[nz(x[0])]=x[1]);
+async function chpw(){const p=prompt('اكتب الباسورد الجديد (8 حروف على الأقل)');if(!p)return;if(p.length<8){alert('الباسورد لازم يكون 8 حروف على الأقل');return}const {error}=await sb.auth.updateUser({password:p});alert(error?('ماتغيرش: '+error.message):'اتغير الباسورد')}
+async function ask(q){if(BUSY||!q.trim())return;CH.push({role:'user',content:q.trim()});BUSY=true;render();
+ const f=LOCALQ[nz(q)];
+ if(f){try{CH.push({role:'assistant',content:await f()})}catch(e){CH.push({role:'assistant',content:'حصلت مشكلة في قراءة البيانات، جرب تاني.'})}BUSY=false;render();const l0=$('#log');if(l0)l0.scrollTop=l0.scrollHeight;return}
+ if(!USE_AI){CH.push({role:'assistant',content:'معنديش إجابة جاهزة للسؤال ده لسه. اختار سؤال من الأزرار اللي تحت.'});BUSY=false;render();return}
+ try{const {data,error}=await sb.functions.invoke('chat',{body:{messages:CH.slice(-8)}});if(error)throw error;CH.push({role:'assistant',content:(data&&data.text)||'الرد جه فاضي.'})}
+ catch(e){CH.push({role:'assistant',content:'المساعد لسه مش متفعّل أو في مشكلة مؤقتة. جرب تاني بعد شوية.'})}BUSY=false;render();const l=$('#log');if(l)l.scrollTop=l.scrollHeight}
+const MAX_FIELD_CHARS = 4000;
+function cleanText(value, max = MAX_FIELD_CHARS) {
+  if (value === undefined || value === null) return '';
+  return String(value).replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+function extractJson(text) {
+  if (!text) return null;
+  let cleaned = String(text).trim();
+  cleaned = cleaned.replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+
+  const first = cleaned.indexOf('{');
+  const last = cleaned.lastIndexOf('}');
+  if (first === -1 || last === -1 || last <= first) return null;
+
+  const candidate = cleaned.slice(first, last + 1);
+  try {
+    return JSON.parse(candidate);
+  } catch {
+    // Second try: drop trailing commas, a common model slip.
+    try {
+      return JSON.parse(candidate.replace(/,\s*([}\]])/g, '$1'));
+    } catch {
+      return null;
+    }
+  }
+}
+
+const SEVERITIES = ['high', 'medium', 'low'];
+
+const CATEGORIES = ['completeness', 'copy', 'cliches', 'terminology', 'photos', 'performance'];
+
+function canonSeverity(value) {
+  const s = String(value || '').toLowerCase().trim();
+  if (s.startsWith('high') || s.includes('حرج') || s.includes('عالي') || s === 'critical') return 'high';
+  if (s.startsWith('low') || s.includes('بسيط') || s.includes('منخفض')) return 'low';
+  return SEVERITIES.includes(s) ? s : 'medium';
+}
+
+function canonCategory(value) {
+  const s = String(value || '').toLowerCase().trim();
+  if (CATEGORIES.includes(s)) return s;
+  if (/photo|image|صو|صور/.test(s)) return 'photos';
+  if (/termin|مصطلح/.test(s)) return 'terminology';
+  if (/clich|كليشيه|تكرار/.test(s)) return 'cliches';
+  if (/complet|missing|ناقص|اكتمال|بيانات/.test(s)) return 'completeness';
+  if (/copy|descri|وصف|نص/.test(s)) return 'copy';
+  if (/perform|اداء|أداء/.test(s)) return 'performance';
+  return 'copy';
+}
+
+function clampScore(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 60;
+  return Math.max(0, Math.min(100, Math.round(n)));
+}
+
+function normalizeReview(parsed) {
+  if (!parsed || typeof parsed !== 'object') {
+    throw new AppError(502, 'BAD_MODEL_OUTPUT', 'رد الموديل مش JSON مفهوم. حاول تاني.');
+  }
+
+  const rawFindings = Array.isArray(parsed.findings) ? parsed.findings : [];
+  const findings = rawFindings
+    .filter((item) => item && typeof item === 'object')
+    .map((item) => ({
+      severity: canonSeverity(item.severity),
+      category: canonCategory(item.category),
+      title: cleanText(item.title, 160),
+      issue: cleanText(item.issue ?? item.problem, 900),
+      fix: cleanText(item.fix ?? item.recommendation, 900),
+    }))
+    .filter((item) => item.issue && item.fix)
+    .slice(0, 12);
+
+  if (!findings.length) {
+    throw new AppError(502, 'BAD_MODEL_OUTPUT', 'الموديل رجّع رد من غير ملاحظات مفهومة. حاول تاني.');
+  }
+
+  const order = { high: 0, medium: 1, low: 2 };
+  findings.sort((a, b) => order[a.severity] - order[b.severity]);
+
+  const strengths = (Array.isArray(parsed.strengths) ? parsed.strengths : [])
+    .map((item) => cleanText(item, 240))
+    .filter(Boolean)
+    .slice(0, 5);
+
+  return {
+    score: clampScore(parsed.score),
+    verdict: cleanText(parsed.verdict, 240),
+    summary: cleanText(parsed.summary, 900),
+    findings,
+    strengths,
+  };
+}
+
+const FIELD_LABELS = [
+  ['title', 'العنوان'],
+  ['description', 'الوصف'],
+  ['price', 'السعر'],
+  ['area', 'المساحة'],
+  ['propertyType', 'نوع العقار'],
+  ['location', 'المنطقة'],
+];
+
+function performanceBlock(perf) {
+  if (!perf) return '';
+  const price = perf.price && Number.isFinite(Number(perf.price))
+    ? Math.round(Number(perf.price)).toLocaleString('en-US') + ' جنيه'
+    : (perf.price || '-');
+  const lines = [
+    `- رقم الإعلان: ${perf.listing_id || '-'}`,
+    `- المنطقة والنوع: ${perf.location || '-'} / ${perf.property_type || '-'}`,
+    `- الحالة: ${perf.status || '-'}`,
+    `- الظهور: ${perf.impressions === undefined ? '-' : perf.impressions}`,
+    `- الكليكات: ${perf.clicks === undefined ? '-' : perf.clicks}`,
+    `- Leads: ${perf.leads === undefined ? '-' : perf.leads}`,
+    `- نزل بتاريخ: ${perf.listed_on || '-'}`,
+    `- السعر المعروض: ${price}`,
+  ].join('\n');
+  return `\nبيانات أداء الإعلان من آخر سحبة على Bayut (أرقام حقيقية من التطبيق، استخدمها في ترتيب الملاحظات واذكر الرقم اللي بنيت عليه الحكم):\n${lines}\n\nقواعد للأرقام: ظهور عالي وكليكات قليلة يعني المشكلة في العنوان والصورة الأولى. كليكات كتير و Leads قليلة يعني المشكلة في السعر والوصف ورقم التواصل. ما تستنتجش أرقام مش مكتوبة هنا، وما تقارنش بأرقام سوق مش معاك.`;
+}
+
+function buildPrompt(fields, imageCount) {
+  const perfBlock = performanceBlock(fields.performance);
+  const lines = FIELD_LABELS.map(([key, label]) => `- ${label}: ${fields[key] ? fields[key] : '(مش مكتوب)'}`).join('\n');
+
+  const imagesBlock = imageCount
+    ? `عدد الصور المرفقة: ${imageCount}. الصور بترتيبها في الإعلان، "الصورة 1" هي أول صورة هيشوفها العميل.`
+    : 'ما فيش صور مرفقة. راجع النص بس، واذكر إن الصور ناقصة كملاحظة.';
+
+  return `انت مراجع إعلانات عقارية في السوق المصري، شغال مع فريق تسويق عقاري. مهمتك تراجع الإعلان اللي تحت (بيانات + صور) وتطلع ملاحظات عملية تخلي الإعلان يجيب استفسارات جدية أكتر، مش تقييم مجاملة.
+
+قواعد لازم تلتزم بيها:
+1. ما تخترعش أي معلومة عن العقار. أي حاجة مش موجودة في البيانات أو ظاهرة في الصور، اعتبرها ناقصة، وما تفترضش قيمتها.
+2. ممنوع أي وعد أو ضمان قانوني (ملكية، تراخيص، تسجيل، تعاقد) أو ضمان سعري (السعر هيزيد، فرصة استثمار مضمونة، عائد مؤكد). لو الإعلان فيه كلام من ده، اعمله ملاحظة.
+3. كل ملاحظة تكون محددة وقابلة للتنفيذ وتقول له يعمل إيه بالظبط. بدل "الوصف ضعيف" اكتب "احذف «فرصة لا تعوض» وابدأ بالمساحة والموقع".
+4. لو اقترحت صياغة بديلة، اكتبها بالمصري وبطريقة تناسب إعلان عقاري حقيقي.
+5. رتب الملاحظات من الأخطر للأقل، وأقصى عدد 8 ملاحظات. ما تكررش نفس الملاحظة بصيغتين.
+6. الرد JSON بس. مفيش أي كلام قبله أو بعده، ومفيش علامات \`\`\` ولا أي ماركداون.
+
+راجع المحاور دي:
+- اكتمال البيانات: هل فيه اللي العميل بيدور عليه (الدور أو الطابق، عدد الغرف والحمامات، التشطيب، سنة البناء، مفروش ولا لأ، المقدم والتقسيط، المساحة صافي ولا إجمالي، الموقع بالتفصيل). اذكر الناقص اللي فعلاً بيوقف الاستفسار.
+- قوة الوصف: هل بيوصف الوحدة نفسها ولا كلام عام ينفع لأي إعلان.
+- الكليشيهات والتكرار: "فرصة لا تعوض"، "لقطة"، "موقع مميز"، "استثمار مضمون"، وتكرار نفس الكلمة أو الجملة.
+- المصطلحات: هل مستخدم مصطلحات السوق الصح (مقدم، قسط شهري، تشطيب سوبر لوكس، صافي المساحة، نصف تشطيب) ولا مصطلحات غلط أو مبهمة.
+- الصور: التكوين، الإضاءة، الوضوح، هل بتحكي الوحدة الحقيقية ولا صور عامة أو من النت، ترتيب الصور، وقوة أول صورة.
+- أي حاجة تضر الأداء: عنوان طويل أو مبهم، سعر ناقص، حشو، إيموجي زيادة، حروف كابيتال، وصف من غير دعوة للتواصل.
+
+شكل الرد المطلوب بالظبط (نفس المفاتيح دي):
+{"score": 0, "verdict": "جملة واحدة قصيرة", "summary": "2 إلى 3 جمل بالمصري عن حالة الإعلان", "findings": [{"severity": "high", "category": "completeness", "title": "عنوان قصير للملاحظة", "issue": "المشكلة بالظبط وليه بتضر الإعلان", "fix": "التعديل المطلوب، وحط النص الجاهز لو ينفع"}], "strengths": ["حاجة الإعلان عملها صح"]}
+
+قيم severity: high أو medium أو low. قيم category: completeness أو copy أو cliches أو terminology أو photos أو performance.
+درجة score من 0 لـ 100 بتعكس جاهزية الإعلان للنشر: 0-40 ضعيف، 41-60 مقبول، 61-80 كويس، 81-100 قوي.
+كل النصوص (verdict و summary و findings و strengths) بالمصري.
+
+بيانات الإعلان:
+${lines}
+${perfBlock}
+
+${imagesBlock}`;
+}
+
+/* ==================== 🩺 مراجعة إعلان (تاب جوه IJK Pulse) ==================== */
+const RV_MODEL='gemini-helium',RV_LS='ijkpulse_gemini_key',RV_MAXIMG=5,RV_TIMEOUT=70000;
+let RV={ad:null,title:'',desc:'',sz:'',loc:'',cat:'',pr:'',imgs:[],busy:false,probed:false,server:null,key:'',out:null,err:'',note:'',showkey:false};
+try{RV.key=localStorage.getItem(RV_LS)||''}catch(e){}
+class AppError extends Error{constructor(status,code,message,detail){super(message);this.status=status;this.code=code;this.detail=detail}}
+const RVCAT={completeness:'البيانات',copy:'الوصف',cliches:'كليشيهات',terminology:'المصطلحات',photos:'الصور',performance:'الأداء'};
+const RVSEV={high:['r','مهم'],medium:['a','متوسط'],low:['','بسيط']};
+function rvBand(s){return s>=81?['قوي','g']:s>=61?['كويس','b']:s>=41?['محتاج شغل','a']:['ضعيف','r']}
+function rvRank(r){const c=cls(r);return c==='Clicks بدون Lead'?0:c==='بدون Click'?1:c==='ظهور ضعيف'?2:c==='عادي'?3:c==='جاب Lead'?4:5}
+function rvRow(){if(RV.ad==null)return null;const a=ROWS.filter(r=>String(r[ID])===String(RV.ad));return a[0]||null}
+function rvPerf(){const r=rvRow();if(!r)return null;return{listing_id:String(r[ID]),location:AL[r[LOC]]||r[LOC]||'',property_type:AC[r[CAT]]||r[CAT]||'',status:r[ST]||'',listed_on:r[LD]?String(r[LD]).slice(0,10):'',price:r[PR]?String(r[PR]):'',impressions:r[IM]||0,clicks:r[CK]||0,leads:r[LS]||0}}
+function rvFields(){const r=rvRow();return{title:RV.title.trim(),description:RV.desc.trim(),area:RV.sz.trim(),propertyType:r?(AC[r[CAT]]||r[CAT]||''):(AC[RV.cat]||RV.cat||''),location:r?(AL[r[LOC]]||r[LOC]||''):(AL[RV.loc]||RV.loc||''),price:r?(r[PR]?fm(r[PR]):''):(RV.pr?fm(+RV.pr):''),performance:rvPerf()}}
+function rvImgBytes(){return RV.imgs.reduce((s,x)=>s+Math.floor(String(x.data).split(',')[1].length*3/4),0)}
+
+async function rvProbe(){if(RV.probed)return;RV.probed=true;
+ try{const r=await fetch('/api/review',{method:'GET',cache:'no-store'});const ct=(r.headers.get('content-type')||'').toLowerCase();const d=ct.indexOf('json')>=0?await r.json().catch(()=>null):null;RV.server=!!(d&&d.ok===false&&d.error)}
+ catch(e){RV.server=false}
+ if(tab==='rv')render()}
+
+function rvModeNote(){
+ if(RV.server===null)return '<small style="color:var(--mu);display:block;margin-top:6px">بشوف السيرفر...</small>';
+ if(RV.server)return '<small style="color:var(--mu);display:block;margin-top:6px">وضع السيرفر — المفتاح محفوظ على Vercel.</small>';
+ return '<small style="color:var(--mu);display:block;margin-top:6px">وضع محلي — مفيش سيرفر، والمفتاح محفوظ في المتصفح ده بس.'+(RV.key?' <a href="#" id="rvkchg" style="color:var(--nv)">تغيير المفتاح</a>':'')+'</small>'}
+
+function rvPickHtml(){
+ if(!ROWS.length)return '';
+ const isM=ME.role==='manager';
+ const rs=mine().slice().sort((a,b)=>rvRank(a)-rvRank(b)),cut=rs.slice(0,12);
+ let h='<div class="c"><h2>📋 إعلانات محتاجة مراجعة</h2>';
+ if(!rs.length){h+='<div class="e">مفيش إعلانات تحت إيدك دلوقتي.</div>'}
+ else{
+  h+='<p style="color:var(--mu);margin:0 0 8px">اختار إعلان، وهجيب أرقامه من آخر سحبة وأقولك تعدل إيه.</p><div class="t"><table><tr><th>الإعلان</th>'+(isM?'<th>الماركتير</th>':'')+'<th>المنطقة</th><th>السعر</th><th>ظهور</th><th>Clicks</th><th>Leads</th><th>التشخيص</th><th></th></tr>'+
+   cut.map(x=>'<tr class="rvrow" data-id="'+esc(String(x[ID]))+'" style="cursor:pointer"><td>'+x[ID]+'</td>'+(isM?'<td>'+esc(x[OW])+'</td>':'')+'<td>'+esc(AL[x[LOC]]||x[LOC])+' - '+esc(AC[x[CAT]]||x[CAT])+'</td><td>'+m1(x[PR])+'</td><td>'+fm(x[IM])+'</td><td>'+x[CK]+'</td><td>'+x[LS]+'</td><td class="'+tg(cls(x))+'">'+cls(x)+'</td><td><button class="btn ghost rvp" data-id="'+esc(String(x[ID]))+'">راجع</button></td></tr>').join('')+'</table></div>';
+  if(rs.length>cut.length)h+='<small style="color:var(--mu)">أول '+cut.length+' إعلان من '+rs.length+'. استخدم الفلاتر فوق لو إعلانك مش موجود.</small>';
+ }
+ return h+'</div>'}
+
+function rvAdHtml(){
+ const r=rvRow();if(!r)return '';
+ return '<div class="c"><h2>🎯 الإعلان المختار</h2><p style="margin:0"><b>#'+r[ID]+'</b> — '+esc(AC[r[CAT]]||r[CAT])+' في '+esc(AL[r[LOC]]||r[LOC])+' — '+m1(r[PR])+' جنيه</p>'+
+  '<p style="color:var(--mu);margin:4px 0 0">ظهور '+fm(r[IM])+' | Clicks '+r[CK]+' | Leads '+r[LS]+(r[ST]?' | '+esc(r[ST]):'')+' | نزل '+esc(String(r[LD]||'-').slice(0,10))+'</p>'+
+  '<div class="row" style="margin-top:10px"><button class="btn ghost" id="rvclr">✖ شيل الاختيار</button></div></div>'}
+
+function rvFormHtml(){
+ const r=rvRow();
+ let h='<div class="c"><h2>✍️ '+(r?'نص الإعلان وصوره':'بيانات الإعلان')+'</h2>';
+ h+='<p style="color:var(--mu);margin:0 0 10px">'+(r?'الصق العنوان والوصف زي ما هما منشورين، وحط صور الإعلان.':'مش لازم تختار إعلان من الجدول، تقدر تراجع أي إعلان ببياناته.')+'</p>';
+ h+='<div class="row"><label style="flex:1 1 100%">عنوان الإعلان<input id="rvt" value="'+esc(RV.title)+'" placeholder="زي ما هو منشور" style="width:100%"></label></div>';
+ h+='<div class="row"><label style="flex:1 1 100%">وصف الإعلان<textarea id="rvd" rows="6" placeholder="الصق الوصف كامل">'+esc(RV.desc)+'</textarea></label></div>';
+ if(!r){
+  h+='<div class="row"><label>المنطقة<select id="rvl"><option value="">—</option>'+Object.keys(AL).map(k=>'<option value="'+esc(k)+'"'+(RV.loc===k?' selected':'')+'>'+esc(AL[k])+'</option>').join('')+'</select></label>'+
+     '<label>النوع<select id="rvc"><option value="">—</option>'+Object.keys(AC).map(k=>'<option value="'+esc(k)+'"'+(RV.cat===k?' selected':'')+'>'+esc(AC[k])+'</option>').join('')+'</select></label>'+
+     '<label>السعر (جنيه)<input id="rvp" type="number" value="'+esc(RV.pr)+'" style="width:150px"></label></div>';
+ }
+ h+='<div class="row"><label>المساحة (م²)<input id="rvz" type="number" value="'+esc(RV.sz)+'" style="width:120px"></label></div>';
+ h+='<label class="drop" id="rvdz">📷 اضغط أو اسحب صور الإعلان هنا<input id="rvf" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden></label>';
+ if(RV.imgs.length){
+  h+='<div class="row" style="margin-top:10px">'+RV.imgs.map((x,i)=>'<span style="position:relative;display:inline-block"><img src="'+x.data+'" alt="" style="width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid var(--bd);display:block"><button class="btn ghost rvx" data-i="'+i+'" style="position:absolute;top:-8px;inset-inline-start:-8px;padding:2px 8px;min-height:0;font-size:12px">✖</button></span>').join('')+'</div>';
+  h+='<small style="color:var(--mu)">'+RV.imgs.length+' صورة · '+(Math.round(rvImgBytes()/1024))+' كيلوبايت بعد التصغير</small>';
+ }
+ h+='<div class="row" style="margin-top:12px"><button class="btn" id="rvs"'+(RV.busy?' disabled':'')+'>'+(RV.busy?'⏳ براجع...':'🔍 راجع الإعلان')+'</button><button class="btn ghost" id="rvreset">مسح</button></div>';
+ if(RV.err)h+='<div class="n" style="background:var(--rb);color:var(--rd);margin-top:10px">'+esc(RV.err)+'</div>';
+ if(RV.note)h+='<div class="n" style="margin-top:10px">'+esc(RV.note)+'</div>';
+ return h+'</div>'}
+
+function rvKeyHtml(){
+ if(RV.server!==false)return '';
+ if(RV.key&&!RV.showkey)return '';
+ return '<div class="c"><h2>🔑 مفتاح Gemini</h2><p style="color:var(--mu);margin:0 0 10px">عشان المراجعة تشتغل على جهازك من غير سيرفر، محتاج مفتاح من <b>aistudio.google.com/apikey</b>. بيتحفظ في المتصفح ده بس ومش بيتبعت لحد.</p>'+
+  '<div class="row"><label style="flex:1 1 240px">المفتاح<input id="rvk" type="password" autocomplete="off" placeholder="AIza..." style="width:100%"></label><button class="btn" id="rvks">حفظ</button>'+(RV.key?'<button class="btn ghost" id="rvkx">إلغاء</button>':'')+'</div></div>'}
+
+function rvOutHtml(){
+ const o=RV.out;if(!o)return '';
+ const v=o.review||{},score=typeof v.score==='number'?v.score:0,b=rvBand(score),fs=v.findings||[],st=v.strengths||[];
+ let h='<div class="c" id="rvout"><div class="th"><span>درجة الإعلان</span><span class="p '+b[1]+'">'+b[0]+'</span></div>'+
+  '<div style="line-height:1.15;margin:6px 0 0"><span style="font-size:44px;font-weight:800;color:var(--nv)">'+score+'</span><span style="font-size:15px;color:var(--mu);font-weight:700"> من 100</span></div>'+
+  '<div class="bar" style="margin:8px 0 12px"><i style="width:'+Math.max(0,Math.min(100,score))+'%"></i></div>'+
+  (v.verdict?'<p style="margin:0 0 6px"><b>'+esc(v.verdict)+'</b></p>':'')+
+  (v.summary?'<p style="color:var(--mu);margin:0">'+esc(v.summary)+'</p>':'')+
+  '<small style="color:var(--mu);display:block;margin-top:8px">'+RV.imgs.length+' صورة · '+(o.mode==='server'?'سيرفر':'محلي')+(o.meta&&o.meta.ms?' · '+(Math.round(o.meta.ms/100)/10)+' ثانية':'')+(o.meta&&o.meta.model?' · '+esc(o.meta.model):'')+'</small>'+
+  '<div class="row" style="margin-top:10px"><button class="btn ghost" id="rvcpy">📋 انسخ الملاحظات</button></div></div>';
+ if(fs.length){
+  h+='<div class="c"><h2>🔧 عدّل إيه ('+fs.length+')</h2><small style="color:var(--mu)">من الأخطر للأقل. ابدأ بأول واحدة.</small></div>';
+  h+=fs.map(f=>{const s=RVSEV[f.severity]||RVSEV.medium;return '<div class="c dc '+s[0]+'"><b>'+esc(f.title||'ملاحظة')+'</b> <span class="p">'+esc(RVCAT[f.category]||'')+'</span> <span class="p '+s[0]+'">'+s[1]+'</span>'+
+   (f.fix?'<div style="margin:6px 0;color:var(--nv);font-weight:700">👉 '+esc(f.fix)+'</div>':'')+
+   (f.issue?'<details><summary style="cursor:pointer;color:var(--mu)">ليه؟</summary><p>'+esc(f.issue)+'</p></details>':'')+'</div>'}).join('');
+ }
+ if(st.length)h+='<div class="c"><h2>✅ اللي عملته صح</h2><ul style="margin:0;padding-inline-start:20px">'+st.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
+ return h}
+
+function vRv(){
+ return '<div class="c"><h2>🩺 مراجعة إعلان</h2><p style="margin:0">ده مساعدك على كل إعلان: بيبص على النص والصور وأرقام الإعلان من آخر سحبة، ويقولك تعدل إيه عشان يجيب استفسارات جدية.</p>'+rvModeNote()+'</div>'+
+  rvPickHtml()+rvAdHtml()+rvFormHtml()+rvKeyHtml()+rvOutHtml()}
+
+function rvCopyText(){
+ const o=RV.out;if(!o)return '';const v=o.review||{},r=rvRow();
+ let t='*مراجعة إعلان'+(r?' #'+r[ID]:'')+' — IJK Pulse*\nدرجة: '+(v.score||0)+'/100 — '+(v.verdict||'')+'\n'+(v.summary||'')+'\n';
+ (v.findings||[]).forEach((f,i)=>{t+='\n'+(i+1)+'. '+(f.title||'')+'\n   👉 '+(f.fix||'')+'\n   '+(f.issue||'')});
+ if((v.strengths||[]).length)t+='\n\nاللي عمله صح:\n'+(v.strengths||[]).map(x=>'- '+x).join('\n');
+ return t}
+
+function rvShrink(file){
+ return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{try{
+   const max=1400;let w=img.width,h=img.height;
+   if(Math.max(w,h)>max){const s=max/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
+   const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+   cv.getContext('2d').drawImage(img,0,0,w,h);
+   const data=cv.toDataURL('image/jpeg',0.82);
+   URL.revokeObjectURL(url);res({data,mime:'image/jpeg',name:file.name});
+  }catch(e){URL.revokeObjectURL(url);rej(e)}};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('decode'))};
+  img.src=url})}
+
+async function rvAdd(files){
+ const list=[...files].filter(f=>/^image\//.test(f.type));
+ RV.err='';RV.note='';
+ if(!list.length){RV.err='الملفات دي مش صور. استخدم JPG أو PNG.';render();return}
+ for(const f of list){
+  if(RV.imgs.length>=RV_MAXIMG){RV.note='أقصى '+RV_MAXIMG+' صور للإعلان.';break}
+  try{const im=await rvShrink(f);RV.imgs.push(im);if(rvImgBytes()>2.8e6){RV.imgs.pop();RV.note='الصور كبرت أوي. شيل صورة أو استخدم صور أصغر.';break}}
+  catch(e){RV.err='مش قادر أقرا الصورة: '+f.name+' — جرّب JPG أو PNG.'}
+ }
+ render()}
+
+async function rvGemini(fields){
+ const parts=RV.imgs.map(x=>({inline_data:{mime_type:x.mime,data:String(x.data).split(',')[1]}}));
+ parts.push({text:buildPrompt(fields,RV.imgs.length)});
+ const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(RV_MODEL)+':generateContent';
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),RV_TIMEOUT);
+ let resp;
+ try{resp=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':RV.key},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:0.35}}),signal:c.signal})}
+ catch(e){throw new Error(e&&e.name==='AbortError'?'المراجعة خدت وقت طويل. جرّب بصور أقل.':'مش قادر أوصل لـ Gemini. اتأكد من النت.')}
+ finally{clearTimeout(t)}
+ const raw=await resp.text();let d=null;try{d=raw?JSON.parse(raw):null}catch(e){}
+ if(!resp.ok){const msg=(d&&d.error&&d.error.message)||'';
+  if(resp.status===401||resp.status===403||/API key not valid/i.test(msg))throw new Error('المفتاح مرفوض. اتأكد إنه صح من aistudio.google.com/apikey.');
+  if(resp.status===429)throw new Error('وصلت لحد الاستخدام المسموح على الباقة المجانية. استنى شوية وحاول تاني.');
+  if(resp.status===400||resp.status===404)throw new Error('Gemini رفض الطلب: '+(msg||resp.status));
+  throw new Error('Gemini رجّع خطأ ('+resp.status+'). '+(msg||''))}
+ if(!d)throw new Error('رد Gemini مش مفهوم. حاول تاني.');
+ if(d.promptFeedback&&d.promptFeedback.blockReason)throw new Error('الطلب اترفض من فلتر الأمان في Gemini.');
+ const cand=(d.candidates||[])[0];
+ if(!cand)throw new Error('Gemini رجّع رد فاضي. حاول تاني.');
+ const text=((cand.content&&cand.content.parts)||[]).map(p=>typeof p.text==='string'?p.text:'').join('').trim();
+ if(!text)throw new Error(cand.finishReason==='SAFETY'?'رد الموديل اترفض من فلتر الأمان.':'Gemini رجّع رد فاضي. حاول تاني.');
+ const j=extractJson(text);
+ if(!j)throw new Error(cand.finishReason==='MAX_TOKENS'?'رد الموديل اتقطع. جرّب بصور أقل.':'رد الموديل مش JSON صالح. حاول تاني.');
+ return normalizeReview(j)}
+
+async function rvGo(){
+ if(RV.busy)return;
+ const f=rvFields();
+ if(!f.title||f.title.length<4){RV.err='اكتب عنوان الإعلان الأول.';render();return}
+ if(!f.description||f.description.length<10){RV.err='اكتب وصف الإعلان الأول.';render();return}
+ RV.busy=true;RV.err='';RV.note='';RV.out=null;render();
+ const payload={title:f.title,description:f.description,price:f.price,area:f.area,propertyType:f.propertyType,location:f.location,images:RV.imgs.map(x=>x.data),performance:f.performance};
+ let out=null;
+ if(RV.server!==false){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),RV_TIMEOUT);
+  try{
+   const r=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:c.signal});
+   const txt=await r.text();let d=null;try{d=txt?JSON.parse(txt):null}catch(e){}
+   if(d&&d.ok&&d.review){RV.server=true;out={review:d.review,meta:d.meta||{},mode:'server'}}
+   else if(d&&d.ok===false){
+    const code=(d.error||{}).code||'';
+    if(code==='NO_API_KEY'&&RV.key){RV.server=false}
+    else{RV.busy=false;RV.err=((d.error||{}).message||'السيرفر رجّع خطأ.')+(code?' ('+code+')':'');render();return}
+   }else{RV.server=false}
+  }catch(e){RV.server=false}
+  finally{clearTimeout(t)}
+ }
+ if(!out){
+  if(!RV.key){RV.busy=false;RV.showkey=true;RV.note='مفيش سيرفر ومفيش مفتاح. حط مفتاحك مرة واحدة وأكمل.';render();return}
+  try{out={review:await rvGemini(f),meta:{model:RV_MODEL},mode:'local'}}
+  catch(e){RV.busy=false;RV.err=(e&&e.message)||'حصلت مشكلة. حاول تاني.';render();return}
+ }
+ RV.busy=false;RV.out=out;RV.showkey=false;render();
+ const o=document.getElementById('rvout');if(o&&o.scrollIntoView)o.scrollIntoView({block:'start'})}
+
+function rvBind(){
+ const q=s=>document.querySelector(s);
+ const pick=e=>{RV.ad=e.dataset.id;RV.out=null;RV.err='';RV.note='';render()};
+ document.querySelectorAll('.rvp').forEach(b=>b.onclick=e=>{if(e)e.stopPropagation();pick(b)});
+ document.querySelectorAll('.rvrow').forEach(r=>r.onclick=()=>pick(r));
+ if(q('#rvclr'))q('#rvclr').onclick=()=>{RV.ad=null;RV.out=null;RV.err='';render()};
+ const txt=(id,k)=>{const e=q(id);if(e)e.oninput=()=>{RV[k]=e.value}};
+ txt('#rvt','title');txt('#rvd','desc');txt('#rvz','sz');txt('#rvp','pr');
+ const sel=(id,k)=>{const e=q(id);if(e)e.onchange=()=>{RV[k]=e.value}};
+ sel('#rvl','loc');sel('#rvc','cat');
+ document.querySelectorAll('.rvx').forEach(b=>b.onclick=()=>{RV.imgs.splice(+b.dataset.i,1);render()});
+ if(q('#rvf'))q('#rvf').onchange=e=>{rvAdd(e.target.files);e.target.value=''};
+ if(q('#rvdz')){const z=q('#rvdz');z.ondragover=e=>{e.preventDefault();z.classList.add('on')};z.ondragleave=()=>z.classList.remove('on');z.ondrop=e=>{e.preventDefault();z.classList.remove('on');rvAdd(e.dataTransfer.files)}}
+ if(q('#rvs'))q('#rvs').onclick=rvGo;
+ if(q('#rvreset'))q('#rvreset').onclick=()=>{RV.title='';RV.desc='';RV.sz='';RV.pr='';RV.imgs=[];RV.out=null;RV.err='';RV.note='';render()};
+ if(q('#rvks'))q('#rvks').onclick=()=>{const v=(q('#rvk').value||'').trim();if(v.length<20){RV.err='المفتاح شكله مش كامل.';render();return}
+  RV.key=v;RV.showkey=false;RV.err='';try{localStorage.setItem(RV_LS,v)}catch(e){}render()};
+ if(q('#rvkx'))q('#rvkx').onclick=()=>{RV.showkey=false;render()};
+ if(q('#rvkchg'))q('#rvkchg').onclick=e=>{e.preventDefault();RV.showkey=true;render()};
+ if(q('#rvcpy'))q('#rvcpy').onclick=()=>{const b=q('#rvcpy'),t=rvCopyText(),ok=()=>{b.textContent='✅ اتنسخ'};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>{});else{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();ok()}};
+ if(tab==='rv')rvProbe()}
+
+function bind(){const q=s=>document.querySelector(s);
+ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;F={loc:'',cat:'',st:'',q:''};who='';render()});
+ document.querySelectorAll('.sub button').forEach(b=>b.onclick=()=>{sub=b.dataset.s;render()});
+ document.querySelectorAll('.fl').forEach(e=>e.onchange=ev=>{F[e.dataset.f]=ev.target.value.trim();render()});
+ if(q('#clr'))q('#clr').onclick=()=>{F={loc:'',cat:'',st:'',q:''};who='';render()};
+ if(q('#srt'))q('#srt').onchange=e=>{srt=e.target.value;render()};
+ if(q('#xl'))q('#xl').onclick=expXls;if(q('#cp'))q('#cp').onclick=copyRep;
+ if(q('#tgs'))q('#tgs').onclick=async()=>{const v=Math.max(1,parseInt(q('#tgi').value)||10),{error}=await sb.from('settings').upsert({key:'weekly_target',value:String(v)});let m;if(error){try{localStorage.setItem('tg',v)}catch(e){}m='<div class="n" style="background:var(--rb);color:var(--rd)">اتحفظ على جهازك بس: '+esc(error.message)+'. شغّل supabase_settings.sql في Supabase.</div>'}else{TGV=v;m='<div class="n" style="background:var(--gb);color:var(--gr)">اتحفظ ✅ والماركترز هيشوفوه.</div>'}render();const e=q('#tgm');if(e)e.innerHTML=m};
+ if(q('#pws'))q('#pws').onclick=async()=>{const a=q('#p1').value,b=q('#p2').value,m=q('#pm'),bad=t=>{m.innerHTML='<div class="n" style="background:var(--rb);color:var(--rd)">'+t+'</div>'};if(a.length<8)return bad('الباسورد لازم 8 حروف على الأقل.');if(a!==b)return bad('الباسورد والتأكيد مش متطابقين.');const {error}=await sb.auth.updateUser({password:a});if(error)return bad('ماتغيرش: '+esc(error.message));q('#p1').value=q('#p2').value='';m.innerHTML='<div class="n" style="background:var(--gb);color:var(--gr)">اتغير الباسورد ✅</div>'};
+ if(q('#out'))q('#out').onclick=async()=>{await sb.auth.signOut();ME=null;resetSession();render()};
+ if(q('#who'))q('#who').onchange=e=>{who=e.target.value;render()};
+ if(q('#flt'))q('#flt').onchange=e=>{flt=e.target.value;render()};
+ if(q('#sn'))q('#sn').onclick=()=>{const i=q('#qi');ask(i.value)};
+ document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>ask(b.dataset.q));
+ if(q('#ld'))q('#ld').onclick=upload;
+ document.querySelectorAll('.af').forEach(e=>e.onchange=()=>{rdAd();if(['a','t','st'].includes(e.dataset.f)){AD.out=null;render()}});
+ if(q('#kwa'))q('#kwa').onchange=e=>{KA=e.target.value;render()};
+ if(q('#gen'))q('#gen').onclick=()=>{rdAd();AD.out=genAd();render()};
+ document.querySelectorAll('.kw').forEach(e=>{if(e.dataset.w)e.onclick=()=>{rdAd();AD.pj=e.dataset.w;AD.out=null;render()}});
+ document.querySelectorAll('.cpy').forEach(b=>b.onclick=()=>{const o=AD.out,k=b.dataset.k,t=k==='d'?o.desc:k==='s'?o.short:o.titles[+k[1]],done=()=>{b.textContent='✅ اتنسخ'};if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{});else{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();done()}});
+ if(q('#fs'))q('#fs').onchange=e=>classify([...e.target.files]);
+ if(q('#dz')){const z=q('#dz');z.ondragover=e=>{e.preventDefault();z.classList.add('on')};z.ondragleave=()=>z.classList.remove('on');z.ondrop=e=>{e.preventDefault();classify([...e.dataTransfer.files])}}
+ if(q('#pvf'))q('#pvf').onchange=e=>pvLoad([...e.target.files]);
+ if(q('#pvdz')){const z=q('#pvdz');z.ondragover=e=>e.preventDefault();z.ondrop=e=>{e.preventDefault();pvLoad([...e.dataTransfer.files])}}
+ if(q('#pvx'))q('#pvx').onclick=()=>{PV={leads:[],units:{},files:[],err:''};render()};
+ if(q('#lg'))q('#lg').onclick=login;rvBind()}
+async function login(){const e=$('#em').value.trim(),p=$('#pw').value;$('#le').textContent='';const {error}=await sb.auth.signInWithPassword({email:e,password:p});if(error){$('#le').textContent='الإيميل أو الباسورد غلط.';return}await start()}
+function loginView(){return '<div class="login c"><h2 style="text-align:center;font-size:24px"><i class="lg" style="vertical-align:middle;margin-inline-end:8px"></i>IJK Pulse</h2><p style="text-align:center;color:var(--mu);margin:0 0 14px">سجّل دخولك عشان تتابع أداء إعلاناتك</p><div id="le" style="color:var(--rd);margin-bottom:6px"></div><input id="em" type="email" placeholder="الإيميل" autocomplete="username"><input id="pw" type="password" placeholder="الباسورد" autocomplete="current-password"><button class="btn" id="lg" style="width:100%">دخول</button></div>'}
+function render(){const a=$('#app');if(!sb){a.innerHTML='<div class="c n">لازم تحط عنوان المشروع والمفتاح في أول ملف index.html (CFG).</div>';return}
+ if(!ME){a.innerHTML=loginView();bind();return}
+ if(tab==='me')tab=ME.role==='manager'?'tm':'hm';let v=tab==='pv'&&ME.role==='manager'?vPv():tab==='up'&&ME.role==='manager'?vUp():!ROWS.length&&tab!=='up'&&tab!=='st'&&tab!=='wr'&&tab!=='kw'&&tab!=='rv'?'<div class="c"><div class="e">لسه مفيش بيانات.'+(ME.role==='manager'?' ارفع الشيتات من تبويب رفع الشيتات.':' المدير هيرفعها قريب.')+'</div></div>':tab==='st'?vSt():tab==='wr'?vWr():tab==='kw'?vKw():tab==='rv'?vRv():tab==='hm'?vHm():tab==='dt'?vDt():tab==='dc'?vDc():tab==='tm'?vTm():tab==='ls'?vLs():tab==='tr'?vTr():tab==='ch'?vCh():vMe();
+ a.innerHTML=head()+v;bind();const on=document.querySelector('.tabs button.on');if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'})}
+function resetSession(){WKG=null;wkShow='';CH=[];BUSY=false;who='';flt='';srt='ls';sub='ls';tab='me';F={loc:'',cat:'',st:'',q:''};ROWS=[];HISTR=[];PULLS=[];PREVROWS=null;TGV=0;PV={leads:[],units:{},files:[],err:''};UF={};UFD=''}
+async function start(){resetSession();const {data:{session}}=await sb.auth.getSession();if(!session){ME=null;render();return}
+ const {data:pf,error}=await sb.from('profiles').select('role,owner_name').eq('user_id',session.user.id).maybeSingle();
+ if(error||!pf){$('#app').innerHTML='<div class="w"><div class="c"><h2>⚠️ الحساب مش جاهز</h2><p>الحساب: <b>'+esc(session.user.email||'')+'</b></p><p>'+(error?'السبب: '+esc(error.message):'مفيش بيانات مربوطة بالحساب ده (جدول profiles). كلّم المدير.')+'</p><div class="row"><button class="btn" onclick="location.reload()">🔄 حاول تاني</button><button class="btn ghost" onclick="sb.auth.signOut().then(()=>location.reload())">🚪 خروج</button></div></div></div>';return}
+ ME=pf;try{const {data:st}=await sb.from('settings').select('value').eq('key','weekly_target').maybeSingle();if(st&&+st.value>0)TGV=+st.value}catch(e){}if(ME.role==='manager'&&tab==='me')tab='tm';try{await loadData()}catch(e){$('#app').innerHTML='<div class="c n">مشكلة في تحميل البيانات: '+esc(e.message||e)+'</div>';return}render()}
+/* ===== ليدز خاصة: مدير فقط، بتتحلل على الجهاز ومش بتترفع ولا بتتحفظ ===== */
+let PV={leads:[],units:{},files:[],err:''};
+const PVSRC={wa:'رسائل من الإعلانات',tg:'تليجرام',org:'عضوي',mk:'Marketplace',pr:'داتا خاصة'};
+function pvOwner(fn){const f=fn.toLowerCase(),names=[...new Set(ROWS.map(r=>r[1]))];for(const [k,t] of [['hend','hend'],['radwa','radwa'],['fatma','fatma'],['mariam','mariam'],['maryam','mariam']])if(f.includes(k)){const m=names.find(n=>String(n).toLowerCase().includes(t));return m||t}return fn.replace(/\.xlsx?$/i,'')}
+function pvDate(v){if(v==null||v==='')return '';if(v instanceof Date)return isNaN(v)?'':v.toISOString().slice(0,10);if(typeof v==='number')return v>20000&&v<80000?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):'';const m=String(v).match(/(\d{1,2})\D+(\d{1,2})\D+(\d{4})/);if(!m)return '';const P=n=>String(n).padStart(2,'0');return m[3]+'-'+P(m[2])+'-'+P(m[1])}
+function pvPhone(v){const d=String(v==null?'':v).replace(/\D/g,'');return d.length>=7?d.slice(-10):''}
+function pvOc(t){t=String(t||'');return !t.trim()?'':/no\s*answer|مردش|ما ردش|لا يرد/i.test(t)?'na':/broker|سمسار/i.test(t)?'br':/cancel|الغاء|إلغاء/i.test(t)?'cx':/متابع|follow/i.test(t)?'fu':'ot'}
+async function pvRead(f){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),own=pvOwner(f.name),info={file:f.name,owner:own,sheets:[]};
+ PV.leads=PV.leads.filter(x=>x.f!==f.name);
+ for(const sn of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});
+  const hi=a.findIndex(r=>r.filter(c=>String(c).trim()!=='').length>=2);if(hi<0)continue;
+  const H=a[hi].map(c=>String(c).trim().toLowerCase()),ix=(...k)=>H.findIndex(h=>k.includes(h)),n=sn.trim().toLowerCase();
+  if(H.includes('unit')&&H.includes('cood')){const u=H.indexOf('unit'),c=H.indexOf('cood');let m=0;a.slice(hi+1).forEach(r=>{const k=String(r[c]||'').trim();if(k){PV.units[k]=String(r[u]||'').trim();m++}});info.sheets.push({name:sn.trim(),src:'units',n:m});continue}
+  const src=(H.includes('users')||n.includes('users'))?'tg':(n.includes('organ')||n.includes('ledes'))?'org':n.includes('market')?'mk':n.includes('private')?'pr':(ix('date')>=0&&ix('number')>=0)?'wa':'';
+  if(!src){info.sheets.push({name:sn.trim(),src:'',n:0});continue}
+  const d=ix('date'),ph=ix('number'),pj=ix('project','campany','company','request'),us=ix('users'),fb=ix('feedback'),fb2=fb<0?-1:H.indexOf('feedback',fb+1),fbOK=(src==='org'||src==='pr')&&fb>=0;
+  let last='',cnt=0;
+  a.slice(hi+1).forEach(r=>{const dv=d>=0?pvDate(r[d]):'';if(dv)last=dv;
+   const k=src==='tg'?String(r[us]||'').replace(/[^\w@]/g,'').toLowerCase():pvPhone(r[ph]);if(!k)return;
+   const ref=((r.map(String).join(' ').match(/\d{6,8}-[A-Za-z0-9]{5,8}/)||[''])[0]);
+   const ft=fbOK?[r[fb],r[fb2]].map(x=>x==null?'':String(x)).join(' ').trim():'';
+   PV.leads.push({f:f.name,o:own,s:src,d:dv||last,df:!dv&&!!last,k:(src==='tg'?'tg:':'')+k,pj:String(pj>=0?r[pj]:'').trim().toLowerCase().replace(/\s+/g,' '),ref,fbOK,fb:!!ft,oc:pvOc(ft)});cnt++});
+  info.sheets.push({name:sn.trim(),src,n:cnt})}
+ PV.files=PV.files.filter(x=>x.file!==f.name);PV.files.push(info)}
+async function pvLoad(fs){PV.err='';for(const f of fs){try{await pvRead(f)}catch(e){PV.err='مشكلة في '+f.name+': '+(e.message||e)}}render()}
+function vPv(){const L=PV.leads,pc=(a,b)=>b?Math.round(a/b*100)+'%':'—',tb=(hd,rs)=>'<div class="t"><table><tr>'+hd.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rs.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>';
+ let h='<div class="c"><h2>🔒 ليدز خاصة</h2><div class="n">الشيتات دي فيها أرقام عملاء، فبتتحلل على جهازك بس. مش بتترفع على Supabase ولا بتتحفظ، ولما تقفل الصفحة أو تعمل تحديث بتتمسح.</div><label class="drop" id="pvdz">📂 اسحب شيتات الماركترز الخاصة هنا أو اضغط للاختيار<input id="pvf" type="file" accept=".xlsx" multiple hidden></label>'+(PV.err?'<div class="n" style="background:var(--rb);color:var(--rd)">'+esc(PV.err)+'</div>':'')+(PV.files.length?'<div style="margin-top:10px">'+PV.files.map(i=>'<div style="margin-bottom:6px"><b>'+esc(i.owner)+'</b> <small style="color:var(--mu)">'+esc(i.file)+'</small><br>'+i.sheets.map(s=>'<span class="p '+(s.src?'g':'a')+'">'+esc(s.name)+': '+(s.src==='units'?s.n+' وحدة (قايمة أكواد)':s.src?(PVSRC[s.src]+' · '+s.n):'مش متعرّفة')+'</span>').join('')+'</div>').join('')+'<button class="btn ghost" id="pvx">🗑️ امسح الكل</button></div>':'')+'</div>';
+ if(!L.length)return h;
+ const O=[...new Set(L.map(x=>x.o))],S=Object.keys(PVSRC).filter(s=>L.some(x=>x.s===s)),by={};L.forEach(x=>{(by[x.k]=by[x.k]||[]).push(x)});
+ const uq=Object.keys(by).length,dups=Object.entries(by).filter(([k,v])=>v.length>1),cross=dups.filter(([k,v])=>new Set(v.map(x=>x.o)).size>1),filled=L.filter(x=>x.df).length,nod=L.filter(x=>!x.d).length;
+ h+='<div class="k"><div><b>'+L.length+'</b><span>ليد خاص</span></div><div><b>'+uq+'</b><span>عميل مختلف</span></div><div><b>'+dups.length+'</b><span>مكرر</span></div><div><b>'+cross.length+'</b><span>عند أكتر من ماركتير</span></div></div>';
+ h+='<div class="c"><h2>الليدز حسب الماركتير والمصدر</h2>'+tb(['الماركتير'].concat(S.map(s=>PVSRC[s]),['الإجمالي']),O.map(o=>['<b>'+esc(o)+'</b>'].concat(S.map(s=>L.filter(x=>x.o===o&&x.s===s).length||'—'),['<b>'+L.filter(x=>x.o===o).length+'</b>'])))+'</div>';
+ const wk=d=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-((t.getUTCDay()+1)%7));return t.toISOString().slice(0,10)},W=[...new Set(L.map(x=>x.d?wk(x.d):''))].sort().reverse();
+ h+='<div class="c"><h2>حسب الأسبوع</h2>'+tb(['بداية الأسبوع (السبت)'].concat(O.map(esc),['الإجمالي']),W.map(w=>[w||'بدون تاريخ'].concat(O.map(o=>L.filter(x=>x.o===o&&(x.d?wk(x.d):'')===w).length||'—'),[L.filter(x=>(x.d?wk(x.d):'')===w).length])))+(filled?'<div class="n" style="margin-top:8px">'+filled+' ليد تاريخه مش مكتوب في الشيت، فاتحسب بتاريخ الصف اللي فوقه (افتراض إن التاريخ بيتكتب مرة لكل يوم).</div>':'')+(nod?'<div class="n">'+nod+' ليد بدون تاريخ خالص.</div>':'')+'</div>';
+ const lb=x=>x.ref?((PV.units[x.ref]||x.pj)?(PV.units[x.ref]||x.pj)+' ('+x.ref+')':x.ref):(x.pj||'غير محدد'),T={};L.forEach(x=>{const k=lb(x);(T[k]=T[k]||{n:0,o:{}}).n++;T[k].o[x.o]=1});const tp=Object.entries(T).sort((a,b)=>b[1].n-a[1].n).slice(0,8);
+ h+='<div class="c"><h2>إيه اللي بيجيب ليدز؟</h2><div class="n">بيتجمعوا بكود الإعلان (Reference) لو موجود في الرسالة، وإلا باسم المشروع أو الطلب المكتوب في الشيت.</div>'+tb(['الإعلان / المشروع','عدد الليدز','النسبة','عند'],tp.map(([k,v])=>[esc(k),v.n,pc(v.n,L.length),esc(Object.keys(v.o).join('، '))]))+'</div>';
+ const F=O.map(o=>{const r=L.filter(x=>x.o===o&&x.fbOK);return{o,n:r.length,f:r.filter(x=>x.fb).length,na:r.filter(x=>x.oc==='na').length,br:r.filter(x=>x.oc==='br').length,cx:r.filter(x=>x.oc==='cx').length,fu:r.filter(x=>x.oc==='fu').length}});
+ h+='<div class="c"><h2>المتابعة والفيدباك</h2>'+tb(['الماركتير','ليدز فيها عمود فيدباك','اتكتب لها فيدباك','لم يرد','سمسار','إلغاء','متابعة'],F.map(x=>x.n?[esc(x.o),x.n,pc(x.f,x.n),x.na,x.br,x.cx,x.fu]:[esc(x.o),'—','مفيش عمود فيدباك في الشيت','—','—','—','—']))+'</div>';
+ const ins=[],tt=tp[0];if(tt&&tt[1].n/L.length>=.4&&L.length>=10)ins.push('أكتر من '+Math.floor(tt[1].n/L.length*10)*10+'% من الليدز جاية من حاجة واحدة: <b>'+esc(tt[0])+'</b>. لو ده الإعلان الأقوى عندكم يبقى كمّلوا عليه، ولو مجرد تكرار نشر يبقى راجعوه.');
+ if(cross.length)ins.push(cross.length+' رقم موجود عند أكتر من ماركتير، يعني ممكن اتنين بيكلموا نفس العميل.');
+ F.filter(x=>x.n>=5&&x.f/x.n<.5).forEach(x=>ins.push('<b>'+esc(x.o)+'</b>: بس '+pc(x.f,x.n)+' من الليدز ليها فيدباك مكتوب، فصعب نعرف جودة الليدز.'));
+ O.filter(o=>!F.find(x=>x.o===o).n).forEach(o=>ins.push('شيت <b>'+esc(o)+'</b> مفيهوش عمود فيدباك، فالتحليل بيعدّ الليدز بس ومبيقيّمش جودتها.'));
+ h+='<div class="c"><h2>الخلاصة</h2>'+(ins.length?'<ul style="margin:0;padding-inline-start:20px">'+ins.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<div class="e">مفيش ملاحظات واضحة من البيانات الحالية.</div>')+'<div class="n" style="margin-top:10px">ده عدّ وتجميع للشيتات بس. مفيش ربط بأداء الإعلانات على Bayut لأن الشيتات الخاصة مفيهاش Listing ID.</div></div>';
+ return h}
+
+(function(){if(CFG.url.startsWith('PASTE')){render();return}sb=supabase.createClient(CFG.url,CFG.key);start()})();
+</script></body></html>

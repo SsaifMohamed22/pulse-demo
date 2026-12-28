@@ -112,6 +112,25 @@ function cleanText(value, max = MAX_FIELD_CHARS) {
   return String(value).replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
+function readPerformance(value) {
+  if (!value || typeof value !== 'object') return null;
+  const text = (v) => (v === undefined || v === null ? '' : String(v).replace(/\s+/g, ' ').trim().slice(0, 80));
+  const num = (v) => {
+    const n = Number(String(v === undefined || v === null ? '' : v).replace(/[^\d.-]/g, ''));
+    return Number.isFinite(n) ? n : null;
+  };
+  const out = {};
+  for (const key of ['listing_id', 'location', 'property_type', 'status', 'listed_on', 'price']) {
+    const v = text(value[key]);
+    if (v) out[key] = v;
+  }
+  for (const key of ['impressions', 'clicks', 'leads']) {
+    const v = num(value[key]);
+    if (v !== null) out[key] = v;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 function readFields(body) {
   const title = cleanText(body.title, 300);
   const description = cleanText(body.description, MAX_FIELD_CHARS);
@@ -126,7 +145,7 @@ function readFields(body) {
   if (!description) throw new AppError(400, 'MISSING_DESCRIPTION', 'اكتب وصف الإعلان الأول.');
   if (description.length < 10) throw new AppError(400, 'MISSING_DESCRIPTION', 'الوصف قصير أوي، اكتب الوصف اللي ناشر بيه الإعلان.');
 
-  return { title, description, price, area, propertyType, location };
+  return { title, description, price, area, propertyType, location, performance: readPerformance(body) };
 }
 
 /* ------------------------------------------------------------------ */
@@ -283,7 +302,26 @@ const FIELD_LABELS = [
   ['location', 'المنطقة'],
 ];
 
+function performanceBlock(perf) {
+  if (!perf) return '';
+  const price = perf.price && Number.isFinite(Number(perf.price))
+    ? Math.round(Number(perf.price)).toLocaleString('en-US') + ' جنيه'
+    : (perf.price || '-');
+  const lines = [
+    `- رقم الإعلان: ${perf.listing_id || '-'}`,
+    `- المنطقة والنوع: ${perf.location || '-'} / ${perf.property_type || '-'}`,
+    `- الحالة: ${perf.status || '-'}`,
+    `- الظهور: ${perf.impressions === undefined ? '-' : perf.impressions}`,
+    `- الكليكات: ${perf.clicks === undefined ? '-' : perf.clicks}`,
+    `- Leads: ${perf.leads === undefined ? '-' : perf.leads}`,
+    `- نزل بتاريخ: ${perf.listed_on || '-'}`,
+    `- السعر المعروض: ${price}`,
+  ].join('\n');
+  return `\nبيانات أداء الإعلان من آخر سحبة على Bayut (أرقام حقيقية من التطبيق، استخدمها في ترتيب الملاحظات واذكر الرقم اللي بنيت عليه الحكم):\n${lines}\n\nقواعد للأرقام: ظهور عالي وكليكات قليلة يعني المشكلة في العنوان والصورة الأولى. كليكات كتير و Leads قليلة يعني المشكلة في السعر والوصف ورقم التواصل. ما تستنتجش أرقام مش مكتوبة هنا، وما تقارنش بأرقام سوق مش معاك.`;
+}
+
 function buildPrompt(fields, imageCount) {
+  const perfBlock = performanceBlock(fields.performance);
   const lines = FIELD_LABELS.map(([key, label]) => `- ${label}: ${fields[key] ? fields[key] : '(مش مكتوب)'}`).join('\n');
 
   const imagesBlock = imageCount
@@ -317,6 +355,7 @@ function buildPrompt(fields, imageCount) {
 
 بيانات الإعلان:
 ${lines}
+${perfBlock}
 
 ${imagesBlock}`;
 }
@@ -567,6 +606,7 @@ export default async function handler(req, res) {
       meta: {
         model,
         images: images.length,
+        performance: Boolean(fields.performance),
         finishReason: result.finishReason || null,
         tokens: result.usage ? result.usage.totalTokenCount ?? null : null,
         ms: Date.now() - startedAt,
